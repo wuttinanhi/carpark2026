@@ -85,16 +85,16 @@ Reference codebase: `./legacy` (read-only reference; all new directories are cre
   - [ ] Write pytest + `channels.testing.WebsocketCommunicator` async tests verifying auth rejection, message persistence, real-time delivery to both users, and `ChatHead` updates.
 - Done when: `uv run pytest` passes all REST and async WebSocket chat tests and Daphne serves both HTTP and `/ws/chat/` on port `8080`.
 
-### Phase 7: Shared TypeScript Library (`packages/shared`) [STATUS: TODO]
+### Phase 7: Shared TypeScript Library (`packages/shared`) [STATUS: DONE]
 - Goal: Create `@carpark/shared` so `admin-web` and `mobile-app` share enums, DTOs, API services, WebSocket client, and formatters without duplication.
 - Tasks:
-  - [ ] Initialize `packages/shared/` (`@carpark/shared`) with strict TypeScript config, Vitest, and ESLint; export clean ESM/CJS/type entrypoints compatible with Vite and Metro.
-  - [ ] Define enums (`UserRole`, `InvoiceStatus`, `SortDirection`, `ChatSocketEventType`) and domain interfaces/DTOs (one file per domain: `auth`, `user`, `car`, `parking-lot`, `reservation`, `payment`, `pricing`, `chat`, `pagination`, `error`).
-  - [ ] Implement `ApiClient` (fetch wrapper) with injected `TokenStorage` interface (supports browser `localStorage` and React Native `AsyncStorage`), base URL config, JWT refresh handling, and structured `ApiError`.
-  - [ ] Implement typed domain service classes (`AuthService`, `UserService`, `CarService`, `ParkingLotService`, `ReservationService`, `PaymentService`, `PricingService`, `ChatService`) targeting `/api/v1/...`.
-  - [ ] Implement `ChatSocketClient` wrapping native `WebSocket` (connect, reconnect backoff, send message, subscribe to incoming messages/errors) for both web and React Native.
-  - [ ] Add shared utilities (THB currency formatting, `Asia/Bangkok` date/duration formatting, parking fee preview helper, API error message extractor).
-  - [ ] Write Vitest unit tests in `packages/shared/tests/` for `ApiClient`, services, `ChatSocketClient`, and utilities.
+  - [x] Initialize `packages/shared/` (`@carpark/shared`) with strict TypeScript config, Vitest, and ESLint; export clean ESM/CJS/type entrypoints compatible with Vite and Metro.
+  - [x] Define enums (`UserRole`, `InvoiceStatus`, `SortDirection`, `ChatSocketEventType`) and domain interfaces/DTOs (one file per domain: `auth`, `user`, `car`, `parking-lot`, `reservation`, `payment`, `pricing`, `chat`, `pagination`, `error`).
+  - [x] Implement `ApiClient` (fetch wrapper) with injected `TokenStorage` interface (supports browser `localStorage` and React Native `AsyncStorage`), base URL config, JWT refresh handling, and structured `ApiError`.
+  - [x] Implement typed domain service classes (`AuthService`, `UserService`, `CarService`, `ParkingLotService`, `ReservationService`, `PaymentService`, `PricingService`, `ChatService`) targeting `/api/v1/...`.
+  - [x] Implement `ChatSocketClient` wrapping native `WebSocket` (connect, reconnect backoff, send message, subscribe to incoming messages/errors) for both web and React Native.
+  - [x] Add shared utilities (THB currency formatting, `Asia/Bangkok` date/duration formatting, parking fee preview helper, API error message extractor).
+  - [x] Write Vitest unit tests in `packages/shared/tests/` for `ApiClient`, services, `ChatSocketClient`, and utilities.
 - Done when: `pnpm --filter @carpark/shared typecheck`, `lint`, `test`, and `build` all pass cleanly.
 
 ### Phase 8: Admin Web Dashboard — Shell, Auth & Core Management (React + MUI) [STATUS: TODO]

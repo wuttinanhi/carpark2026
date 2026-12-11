@@ -1,0 +1,10 @@
+export { AuthService } from "./auth.service.js";
+export { CarService } from "./car.service.js";
+export { ChatService } from "./chat.service.js";
+export { ParkingLotService } from "./parking-lot.service.js";
+export { PaymentService } from "./payment.service.js";
+export { PricingService } from "./pricing.service.js";
+export { ReservationService } from "./reservation.service.js";
+export { createServiceRegistry } from "./service-registry.js";
+export type { ServiceRegistry } from "./service-registry.js";
+export { UserService } from "./user.service.js";
