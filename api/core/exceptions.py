@@ -16,7 +16,7 @@ class DomainConflictError(APIException):
     default_code = "conflict"
 
 
-def _extract_error_message(data: Any) -> str:
+def extract_error_message(data: Any) -> str:
     """Extract a single human-readable error message from DRF error payload."""
     if isinstance(data, dict):
         if "error" in data:
@@ -24,9 +24,9 @@ def _extract_error_message(data: Any) -> str:
         if "detail" in data:
             return str(data["detail"])
         for value in data.values():
-            return _extract_error_message(value)
+            return extract_error_message(value)
     if isinstance(data, list) and data:
-        return _extract_error_message(data[0])
+        return extract_error_message(data[0])
     return str(data)
 
 
@@ -48,6 +48,6 @@ def custom_exception_handler(exc: Exception, context: dict[str, Any]) -> Respons
         }
         return response
 
-    message = _extract_error_message(response.data)
+    message = extract_error_message(response.data)
     response.data = {"error": message}
     return response

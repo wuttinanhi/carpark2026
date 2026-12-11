@@ -1,0 +1,1 @@
+"""Chat database migrations."""
