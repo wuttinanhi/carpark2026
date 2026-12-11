@@ -31,16 +31,16 @@ Reference codebase: `./legacy` (read-only reference; all new directories are cre
   - [x] Create executable scripts in `scripts/`: `compose-up.sh`, `compose-down.sh`, and `compose-stripe-up.sh`.
 - Done when: `pnpm install` succeeds at root, `docker compose up -d mysql adminer` starts healthy, Adminer UI is reachable and connects to `mysql`, and `bash -n scripts/*.sh` passes.
 
-### Phase 2: Django API Core, Custom User Model & JWT Auth [STATUS: TODO]
+### Phase 2: Django API Core, Custom User Model & JWT Auth [STATUS: DONE]
 - Goal: Bootstrap the Django + DRF + SimpleJWT backend in `api/` with MySQL support, custom `User` model, auth/user endpoints, and pytest harness.
 - Tasks:
-  - [ ] Initialize `api/` with `uv` (`pyproject.toml`, `uv.lock`) including `django`, `djangorestframework`, `djangorestframework-simplejwt`, `django-cors-headers`, `mysqlclient`, `stripe`, `channels`, `daphne`, `pytest`, `pytest-django`, and `ruff`.
-  - [ ] Configure Django settings (`api/config/settings.py`) with `TIME_ZONE = "Asia/Bangkok"`, MySQL config from env, DRF pagination/exception formatting, SimpleJWT auth, and rate throttling.
-  - [ ] Implement `accounts` app with `UserRole` (`TextChoices`: `USER`, `ADMIN`), custom `User` model (`email` unique login, `username` unique, `firstname`, `lastname`, `phone_number`, `citizen_id`, `role`), and `IsAdminRole` permission.
-  - [ ] Implement `/api/v1/auth/` endpoints: `register/`, `login/`, `refresh/`, `change-password/`, and `admin/change-password/`.
-  - [ ] Implement `/api/v1/users/` endpoints: `me/` (GET/PATCH), `<id>/` (shareable user details), and `admin/` (paginated search & admin profile update).
-  - [ ] Add `seed_admin` management command (`ADMIN_EMAIL`, `ADMIN_PASSWORD`), `api/Dockerfile`, `api/scripts/entrypoint.sh` (runs migrations + seeds + starts ASGI server), and wire `api` service on port `8080` in `docker-compose.yml`.
-  - [ ] Write pytest tests in `api/accounts/tests/` covering auth flows, role guards, password changes, and admin user search/update.
+  - [x] Initialize `api/` with `uv` (`pyproject.toml`, `uv.lock`) including `django`, `djangorestframework`, `djangorestframework-simplejwt`, `django-cors-headers`, `mysqlclient`, `stripe`, `channels`, `daphne`, `pytest`, `pytest-django`, and `ruff`.
+  - [x] Configure Django settings (`api/config/settings.py`) with `TIME_ZONE = "Asia/Bangkok"`, MySQL config from env, DRF pagination/exception formatting, SimpleJWT auth, and rate throttling.
+  - [x] Implement `accounts` app with `UserRole` (`TextChoices`: `USER`, `ADMIN`), custom `User` model (`email` unique login, `username` unique, `firstname`, `lastname`, `phone_number`, `citizen_id`, `role`), and `IsAdminRole` permission.
+  - [x] Implement `/api/v1/auth/` endpoints: `register/`, `login/`, `refresh/`, `change-password/`, and `admin/change-password/`.
+  - [x] Implement `/api/v1/users/` endpoints: `me/` (GET/PATCH), `<id>/` (shareable user details), and `admin/` (paginated search & admin profile update).
+  - [x] Add `seed_admin` management command (`ADMIN_EMAIL`, `ADMIN_PASSWORD`), `api/Dockerfile`, `api/scripts/entrypoint.sh` (runs migrations + seeds + starts ASGI server), and wire `api` service on port `8080` in `docker-compose.yml`.
+  - [x] Write pytest tests in `api/accounts/tests/` covering auth flows, role guards, password changes, and admin user search/update.
 - Done when: `uv run pytest` passes all account/auth tests, `uv run ruff check .` passes, and `docker compose up -d api` serves `GET /api/v1/health/` on port `8080`.
 
 ### Phase 3: Django API — Cars, Parking Lots & Pricing Settings [STATUS: TODO]
