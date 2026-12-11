@@ -88,12 +88,12 @@ Because Gradle builds are resource-intensive, build the APK manually when ready:
    ./scripts/install-openjdk-17.sh --keep-default
    ```
 
-2. Build a release (default) or debug APK:
+2. Build a debug (default) or release APK:
 
    ```bash
-   ./scripts/build-android-apk.sh --release
+   ./scripts/build-android-apk.sh
    # or
-   ./scripts/build-android-apk.sh --debug
+   ./scripts/build-android-apk.sh --release
    ```
 
 The output `.apk` is copied to `mobile-app/dist/`.

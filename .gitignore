@@ -164,3 +164,13 @@ mobile-app/ios/
 *.apks
 .DS_Store
 
+dev-vps-*.txt
+dev-vps-info.txt
+dev-vps-ssh-keys/
+output/
+docker-android-test-2026
+
+build-apk-on-vps-with-api-url.sh
+upload-apk-to-emu-and-serve.sh
+payment-error.txt
+upload-apk-to-emulator-and-serve.sh

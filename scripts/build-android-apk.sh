@@ -7,20 +7,20 @@
 
 set -euo pipefail
 
-BUILD_MODE="release"
+BUILD_MODE="debug"
 PREBUILD_CLEAN=false
 
 print_usage() {
   cat <<EOF
-Usage: $0 [--release | --debug] [--clean] [-h | --help]
+Usage: $0 [--debug | --release] [--clean] [-h | --help]
 
 Builds an installable Android APK locally using Expo prebuild and Gradle
 without EAS CLI or EAS login.
 
 Options:
-  --release   Build a release APK (default)
-  --debug     Build a debug APK
-  --clean     Pass --clean to 'npx expo prebuild --platform android'
+  --debug     Build a debug APK (default)
+  --release   Build a release APK
+  --clean     Pass --clean to 'pnpm exec expo prebuild --platform android'
   -h, --help  Show this help message and exit
 EOF
 }
@@ -105,7 +105,15 @@ fi
 
 echo "Using ANDROID_HOME=${ANDROID_HOME}"
 echo "Using JAVA_HOME=${JAVA_HOME:-$(dirname "$(dirname "$(command -v java)")")}"
+echo "Using EXPO_PUBLIC_API_URL=${EXPO_PUBLIC_API_URL:-<default http://10.0.2.2:8080>}"
 echo "Build mode: ${BUILD_MODE}"
+
+# Persist EXPO_PUBLIC_API_URL in mobile-app/.env.local when provided via env so Expo CLI
+# always loads it inside Gradle tasks even if a daemon was reused.
+ENV_LOCAL_FILE="${ROOT_DIR}/mobile-app/.env.local"
+if [ -n "${EXPO_PUBLIC_API_URL:-}" ]; then
+  printf 'EXPO_PUBLIC_API_URL=%s\n' "${EXPO_PUBLIC_API_URL}" > "$ENV_LOCAL_FILE"
+fi
 
 # 3. Build shared workspace package
 cd "$ROOT_DIR"
@@ -114,9 +122,9 @@ pnpm --filter @carpark/shared build
 # 4. Generate native Android project via Expo prebuild
 cd "${ROOT_DIR}/mobile-app"
 if [ "$PREBUILD_CLEAN" = true ]; then
-  npx expo prebuild --platform android --clean
+  CI=1 pnpm exec expo prebuild --platform android --clean
 else
-  npx expo prebuild --platform android
+  CI=1 pnpm exec expo prebuild --platform android
 fi
 
 # 5. Assemble APK with Gradle
@@ -131,11 +139,30 @@ else
   APK_NAME="app-release.apk"
 fi
 
-./gradlew "$GRADLE_TASK"
+# Clear stale Metro and generated JS bundle/APK caches so EXPO_PUBLIC_* env changes
+# are always freshly embedded without forcing a full native C++ rebuild.
+rm -rf \
+  "${ROOT_DIR}/mobile-app/android/app/build/generated/assets/createBundle"* \
+  "${ROOT_DIR}/mobile-app/android/app/build/intermediates/assets" \
+  "${ROOT_DIR}/mobile-app/android/app/build/intermediates/compressed_assets" \
+  "${ROOT_DIR}/mobile-app/android/app/build/outputs/apk/${BUILD_MODE}" \
+  /tmp/metro-* \
+  /tmp/haste-map-*
+
+./gradlew --no-daemon "$GRADLE_TASK"
 
 if [ ! -f "$SOURCE_APK" ]; then
   echo "Error: Expected APK not found at ${ROOT_DIR}/mobile-app/android/${SOURCE_APK}" >&2
   exit 1
+fi
+
+BUNDLE_FILE="${ROOT_DIR}/mobile-app/android/app/build/generated/assets/createBundleReleaseJsAndAssets/index.android.bundle"
+if [ "$BUILD_MODE" = "release" ] && [ -n "${EXPO_PUBLIC_API_URL:-}" ] && [ -f "$BUNDLE_FILE" ]; then
+  if ! grep -aFq -- "${EXPO_PUBLIC_API_URL}" "$BUNDLE_FILE"; then
+    echo "Error: EXPO_PUBLIC_API_URL (${EXPO_PUBLIC_API_URL}) was not embedded in ${BUNDLE_FILE}." >&2
+    exit 1
+  fi
+  echo "Verified EXPO_PUBLIC_API_URL embedded in release bundle: ${EXPO_PUBLIC_API_URL}"
 fi
 
 # 6. Copy resulting APK into mobile-app/dist/
