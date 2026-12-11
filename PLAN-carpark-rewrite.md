@@ -43,13 +43,13 @@ Reference codebase: `./legacy` (read-only reference; all new directories are cre
   - [x] Write pytest tests in `api/accounts/tests/` covering auth flows, role guards, password changes, and admin user search/update.
 - Done when: `uv run pytest` passes all account/auth tests, `uv run ruff check .` passes, and `docker compose up -d api` serves `GET /api/v1/health/` on port `8080`.
 
-### Phase 3: Django API — Cars, Parking Lots & Pricing Settings [STATUS: TODO]
+### Phase 3: Django API — Cars, Parking Lots & Pricing Settings [STATUS: DONE]
 - Goal: Implement car management with license-plate lookup, parking lot management with live availability, and singleton pricing settings.
 - Tasks:
-  - [ ] Implement `cars` app (`Car` model with `owner`, unique `license_plate`, `car_type`), user endpoints (`/api/v1/cars/` CRUD + `/api/v1/cars/search/?license_plate=...` returning shareable owner details), and admin endpoints (`/api/v1/admin/cars/` paginated search + CRUD).
-  - [ ] Implement `parking_lots` app (`ParkingLot` model with `location`, `open_status`), availability service (open and no active reservation), user endpoint (`/api/v1/parking-lots/available/`), and admin endpoints (`/api/v1/admin/parking-lots/` list with active occupancy details, create, update, delete blocked if occupied).
-  - [ ] Implement `pricing` app (`PricingSetting` singleton model: `charge_within_hour`, `charge_more_than_a_hour`, `charge_more_than_a_day`, defaults `0.0`, `10.0`, `100.0`), `GET /api/v1/settings/pricing/`, `PUT /api/v1/admin/settings/pricing/`, and `seed_defaults` management command.
-  - [ ] Write pytest suites in `cars/tests/`, `parking_lots/tests/`, and `pricing/tests/`.
+  - [x] Implement `cars` app (`Car` model with `owner`, unique `license_plate`, `car_type`), user endpoints (`/api/v1/cars/` CRUD + `/api/v1/cars/search/?license_plate=...` returning shareable owner details), and admin endpoints (`/api/v1/admin/cars/` paginated search + CRUD).
+  - [x] Implement `parking_lots` app (`ParkingLot` model with `location`, `open_status`), availability service (open and no active reservation), user endpoint (`/api/v1/parking-lots/available/`), and admin endpoints (`/api/v1/admin/parking-lots/` list with active occupancy details, create, update, delete blocked if occupied).
+  - [x] Implement `pricing` app (`PricingSetting` singleton model: `charge_within_hour`, `charge_more_than_a_hour`, `charge_more_than_a_day`, defaults `0.0`, `10.0`, `100.0`), `GET /api/v1/settings/pricing/`, `PUT /api/v1/admin/settings/pricing/`, and `seed_defaults` management command.
+  - [x] Write pytest suites in `cars/tests/`, `parking_lots/tests/`, and `pricing/tests/`.
 - Done when: `uv run pytest` and `uv run ruff check .` pass; deleting an occupied parking lot returns `409 Conflict` and license-plate search returns expected shareable owner data.
 
 ### Phase 4: Django API — Reservations & Invoice Generation [STATUS: TODO]
