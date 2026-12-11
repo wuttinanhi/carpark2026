@@ -1,6 +1,25 @@
 # Car Parking Reservation (2026 Rewrite)
 
-Full-stack car parking reservation platform rewritten from `./legacy` into a pnpm monorepo with a Django REST + Channels API, Material UI admin dashboard, React Native Paper Android app, shared TypeScript client library, MySQL, Adminer, and Stripe integration.
+<img src="readme-images/admin-web/parking-lot.png" alt="Admin Dashboard - Parking Lots" />
+
+<img src="readme-images/admin-web/payments.png" alt="Admin Dashboard - Payments" />
+
+<img src="readme-images/admin-web/chats.png" alt="Admin Dashboard - Chats" />
+
+<table>
+  <tr>
+    <td><img src="readme-images/mobile-app/login.png" alt="Mobile App - Login" width="220" /></td>
+    <td><img src="readme-images/mobile-app/reservations.png" alt="Mobile App - Reservations" width="220" /></td>
+    <td><img src="readme-images/mobile-app/reservations-create.png" alt="Mobile App - Create Reservation" width="220" /></td>
+  </tr>
+  <tr>
+    <td><img src="readme-images/mobile-app/invoices.png" alt="Mobile App - Invoices" width="220" /></td>
+    <td><img src="readme-images/mobile-app/invoices-pay.png" alt="Mobile App - Pay Invoice" width="220" /></td>
+    <td><img src="readme-images/mobile-app/chat-box.png" alt="Mobile App - Chat" width="220" /></td>
+  </tr>
+</table>
+
+Full-stack car parking reservation platform rewritten from my university project. into a monorepo. with a Django REST + Channels API (WebSocket) + Stripe integration, React admin dashboard (Material UI), Android app with Stripe Integration + React Native Paper, shared TypeScript client library, using MySQL as database.
 
 ## Repository Structure
 
