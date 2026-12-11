@@ -37,6 +37,7 @@ export type {
   Invoice,
   InvoiceWithUser,
   PayInvoiceResponse,
+  PaymentLinkResponse,
   StripePublicKeyResponse,
 } from "./payment.js";
 export type { PricingSetting } from "./pricing.js";

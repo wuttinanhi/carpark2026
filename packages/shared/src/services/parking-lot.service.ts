@@ -1,6 +1,5 @@
 import type { ApiClient } from "../client/api-client.js";
 import type { MessageResponse } from "../types/common.js";
-import type { PaginationOptions, PaginationResult } from "../types/pagination.js";
 import type {
   CreateParkingLotDto,
   ParkingLotAvailable,
@@ -29,15 +28,9 @@ export class ParkingLotService {
 
   /**
    * Lists all parking lots with live occupancy details (admin only).
-   * @param options Pagination, sorting, and search parameters.
    */
-  public adminList(
-    options?: Partial<PaginationOptions>,
-  ): Promise<PaginationResult<ParkingLotDetail>> {
-    return this.client.get<PaginationResult<ParkingLotDetail>>(
-      "/api/v1/admin/parking-lots/",
-      options,
-    );
+  public adminList(): Promise<ParkingLotDetail[]> {
+    return this.client.get<ParkingLotDetail[]>("/api/v1/admin/parking-lots/");
   }
 
   /**

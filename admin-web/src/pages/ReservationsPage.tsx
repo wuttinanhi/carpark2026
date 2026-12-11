@@ -20,6 +20,7 @@ import {
 import { useNotification } from "../contexts/NotificationContext";
 import { useServices } from "../contexts/ServiceContext";
 import { useDebouncedValue } from "../hooks/use-debounced-value";
+import { runBulkDelete } from "../utils/bulk-delete";
 
 const DEFAULT_PAGE_SIZE = 10;
 const SEARCH_DEBOUNCE_MS = 300;
@@ -44,6 +45,10 @@ export function ReservationsPage() {
 
   const [endTarget, setEndTarget] = useState<ReservationRecord | null>(null);
   const [ending, setEnding] = useState(false);
+
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
+  const [bulkDeleting, setBulkDeleting] = useState(false);
 
   const reloadReservations = useCallback(() => {
     setLoading(true);
@@ -115,6 +120,31 @@ export function ReservationsPage() {
     } finally {
       setEnding(false);
     }
+  }
+
+  async function handleConfirmBulkDelete() {
+    if (selectedIds.length === 0) {
+      return;
+    }
+    setBulkDeleting(true);
+    const result = await runBulkDelete(
+      selectedIds,
+      (id) => services.reservations.adminRemove(id),
+      "Failed to delete reservation.",
+    );
+    setBulkDeleting(false);
+    setBulkDeleteOpen(false);
+
+    if (result.deletedIds.length > 0) {
+      showSuccess(`Deleted ${result.deletedIds.length} reservation(s).`);
+    }
+    if (result.failedIds.length > 0) {
+      showError(
+        `Failed to delete ${result.failedIds.length} reservation(s): ${result.lastErrorMessage ?? "Unknown error"}`,
+      );
+    }
+    setSelectedIds(result.failedIds);
+    reloadReservations();
   }
 
   const columns = useMemo<PaginatedTableColumn<ReservationRecord>[]>(
@@ -257,23 +287,30 @@ export function ReservationsPage() {
         search={searchInput}
         searchPlaceholder="Search by user, license plate, or parking lot..."
         emptyMessage="No reservations match your search."
+        selectedKeys={selectedIds}
+        onSelectionChange={setSelectedIds}
+        onBulkDelete={() => setBulkDeleteOpen(true)}
         onPageChange={(nextPage) => {
           setLoading(true);
+          setSelectedIds([]);
           setPage(nextPage);
         }}
         onRowsPerPageChange={(nextLimit) => {
           setLoading(true);
+          setSelectedIds([]);
           setRowsPerPage(nextLimit);
           setPage(1);
         }}
         onSortChange={(nextOrderBy, nextSortBy) => {
           setLoading(true);
+          setSelectedIds([]);
           setOrderBy(nextOrderBy);
           setSortBy(nextSortBy);
           setPage(1);
         }}
         onSearchChange={(nextSearch) => {
           setLoading(true);
+          setSelectedIds([]);
           setSearchInput(nextSearch);
           setPage(1);
         }}
@@ -288,6 +325,17 @@ export function ReservationsPage() {
         loading={ending}
         onConfirm={handleConfirmEnd}
         onCancel={() => setEndTarget(null)}
+      />
+
+      <ConfirmDialog
+        open={bulkDeleteOpen}
+        title="Delete Selected Reservations"
+        message={`Delete ${selectedIds.length} selected reservation(s) and their linked invoices? This action cannot be undone.`}
+        confirmLabel="Delete Selected"
+        confirmColor="error"
+        loading={bulkDeleting}
+        onConfirm={handleConfirmBulkDelete}
+        onCancel={() => setBulkDeleteOpen(false)}
       />
     </Stack>
   );

@@ -1,4 +1,5 @@
 import type { ApiClient } from "../client/api-client.js";
+import type { MessageResponse } from "../types/common.js";
 import type { PaginationOptions, PaginationResult } from "../types/pagination.js";
 import type {
   CreateReservationDto,
@@ -73,6 +74,16 @@ export class ReservationService {
   public adminEnd(id: number): Promise<EndReservationResponse> {
     return this.client.post<EndReservationResponse>(
       `/api/v1/admin/reservations/${id}/end/`,
+    );
+  }
+
+  /**
+   * Deletes a reservation record as an administrator.
+   * @param id Reservation ID.
+   */
+  public adminRemove(id: number): Promise<MessageResponse | void> {
+    return this.client.delete<MessageResponse | void>(
+      `/api/v1/admin/reservations/${id}/`,
     );
   }
 }

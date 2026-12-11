@@ -14,15 +14,18 @@ import {
   type UpdateUserDto,
   type UserFull,
 } from "@carpark/shared";
+import { ConfirmDialog } from "../components/common/ConfirmDialog";
 import {
   PaginatedTable,
   type PaginatedTableColumn,
 } from "../components/common/PaginatedTable";
 import { UserEditDialog } from "../components/users/UserEditDialog";
 import { UserPasswordDialog } from "../components/users/UserPasswordDialog";
+import { useAdminAuth } from "../contexts/AdminAuthContext";
 import { useNotification } from "../contexts/NotificationContext";
 import { useServices } from "../contexts/ServiceContext";
 import { useDebouncedValue } from "../hooks/use-debounced-value";
+import { runBulkDelete } from "../utils/bulk-delete";
 
 const DEFAULT_PAGE_SIZE = 10;
 const SEARCH_DEBOUNCE_MS = 300;
@@ -31,6 +34,7 @@ const SEARCH_DEBOUNCE_MS = 300;
  * Administrator user directory with paginated search, profile editing, and password resets.
  */
 export function UsersPage() {
+  const { user: currentUser } = useAdminAuth();
   const { services } = useServices();
   const { showSuccess, showError } = useNotification();
 
@@ -52,6 +56,10 @@ export function UsersPage() {
   const [passwordTarget, setPasswordTarget] = useState<UserFull | null>(null);
   const [passwordKey, setPasswordKey] = useState(0);
   const [savingPassword, setSavingPassword] = useState(false);
+
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
+  const [bulkDeleting, setBulkDeleting] = useState(false);
 
   const reloadUsers = useCallback(() => {
     setLoading(true);
@@ -140,6 +148,31 @@ export function UsersPage() {
     } finally {
       setSavingPassword(false);
     }
+  }
+
+  async function handleConfirmBulkDelete() {
+    if (selectedIds.length === 0) {
+      return;
+    }
+    setBulkDeleting(true);
+    const result = await runBulkDelete(
+      selectedIds,
+      (id) => services.users.adminRemove(id),
+      "Failed to delete user.",
+    );
+    setBulkDeleting(false);
+    setBulkDeleteOpen(false);
+
+    if (result.deletedIds.length > 0) {
+      showSuccess(`Deleted ${result.deletedIds.length} user(s).`);
+    }
+    if (result.failedIds.length > 0) {
+      showError(
+        `Failed to delete ${result.failedIds.length} user(s): ${result.lastErrorMessage ?? "Unknown error"}`,
+      );
+    }
+    setSelectedIds(result.failedIds);
+    reloadUsers();
   }
 
   const columns = useMemo<PaginatedTableColumn<UserFull>[]>(
@@ -248,23 +281,31 @@ export function UsersPage() {
         search={searchInput}
         searchPlaceholder="Search by username, email, name, or phone..."
         emptyMessage="No users match your search."
+        selectedKeys={selectedIds}
+        isRowSelectable={(row) => row.id !== currentUser?.id}
+        onSelectionChange={setSelectedIds}
+        onBulkDelete={() => setBulkDeleteOpen(true)}
         onPageChange={(nextPage) => {
           setLoading(true);
+          setSelectedIds([]);
           setPage(nextPage);
         }}
         onRowsPerPageChange={(nextLimit) => {
           setLoading(true);
+          setSelectedIds([]);
           setRowsPerPage(nextLimit);
           setPage(1);
         }}
         onSortChange={(nextOrderBy, nextSortBy) => {
           setLoading(true);
+          setSelectedIds([]);
           setOrderBy(nextOrderBy);
           setSortBy(nextSortBy);
           setPage(1);
         }}
         onSearchChange={(nextSearch) => {
           setLoading(true);
+          setSelectedIds([]);
           setSearchInput(nextSearch);
           setPage(1);
         }}
@@ -286,6 +327,17 @@ export function UsersPage() {
         submitting={savingPassword}
         onClose={() => setPasswordTarget(null)}
         onSubmit={handleChangePassword}
+      />
+
+      <ConfirmDialog
+        open={bulkDeleteOpen}
+        title="Delete Selected Users"
+        message={`Delete ${selectedIds.length} selected user(s) and their associated records? This action cannot be undone.`}
+        confirmLabel="Delete Selected"
+        confirmColor="error"
+        loading={bulkDeleting}
+        onConfirm={handleConfirmBulkDelete}
+        onCancel={() => setBulkDeleteOpen(false)}
       />
     </Stack>
   );

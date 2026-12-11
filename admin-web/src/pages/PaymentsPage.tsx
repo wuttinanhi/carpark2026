@@ -1,7 +1,10 @@
+import CheckCircleOutlinedIcon from "@mui/icons-material/CheckCircleOutlined";
 import EditIcon from "@mui/icons-material/Edit";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Chip, { type ChipProps } from "@mui/material/Chip";
+import CircularProgress from "@mui/material/CircularProgress";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -15,6 +18,7 @@ import {
   type Invoice,
   type InvoiceWithUser,
 } from "@carpark/shared";
+import { ConfirmDialog } from "../components/common/ConfirmDialog";
 import {
   PaginatedTable,
   type PaginatedTableColumn,
@@ -23,6 +27,7 @@ import { InvoiceEditDialog } from "../components/payments/InvoiceEditDialog";
 import { useNotification } from "../contexts/NotificationContext";
 import { useServices } from "../contexts/ServiceContext";
 import { useDebouncedValue } from "../hooks/use-debounced-value";
+import { runBulkDelete } from "../utils/bulk-delete";
 
 const DEFAULT_PAGE_SIZE = 10;
 const SEARCH_DEBOUNCE_MS = 300;
@@ -55,6 +60,13 @@ export function PaymentsPage() {
   const [editTarget, setEditTarget] = useState<Invoice | null>(null);
   const [editKey, setEditKey] = useState(0);
   const [submitting, setSubmitting] = useState(false);
+
+  const [markingPaidId, setMarkingPaidId] = useState<number | null>(null);
+  const [openingLinkId, setOpeningLinkId] = useState<number | null>(null);
+
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
+  const [bulkDeleting, setBulkDeleting] = useState(false);
 
   const reloadInvoices = useCallback(() => {
     setLoading(true);
@@ -125,6 +137,83 @@ export function PaymentsPage() {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  const handleSetPaid = useCallback(
+    async (invoice: Invoice) => {
+      setMarkingPaidId(invoice.id);
+      try {
+        await services.payments.adminUpdateInvoice(invoice.id, {
+          charge_amount: invoice.charge_amount,
+          status: InvoiceStatus.PAID,
+          description: invoice.description,
+        });
+        showSuccess(`Invoice #${invoice.id} marked as PAID.`);
+        reloadInvoices();
+      } catch (error) {
+        showError(
+          extractApiErrorMessage(error, "Failed to mark invoice as paid."),
+        );
+      } finally {
+        setMarkingPaidId(null);
+      }
+    },
+    [services, showSuccess, showError, reloadInvoices],
+  );
+
+  const handleOpenPaymentLink = useCallback(
+    async (invoice: Invoice) => {
+      setOpeningLinkId(invoice.id);
+      // Open a blank window synchronously during the click handler to avoid popup blockers.
+      const paymentWindow = window.open("", "_blank");
+      try {
+        const result = await services.payments.adminCreatePaymentLink(
+          invoice.id,
+          window.location.href,
+        );
+        if (paymentWindow) {
+          paymentWindow.opener = null;
+          paymentWindow.location.href = result.url;
+        } else {
+          window.open(result.url, "_blank", "noopener,noreferrer");
+        }
+      } catch (error) {
+        if (paymentWindow) {
+          paymentWindow.close();
+        }
+        showError(
+          extractApiErrorMessage(error, "Failed to create Stripe payment link."),
+        );
+      } finally {
+        setOpeningLinkId(null);
+      }
+    },
+    [services, showError],
+  );
+
+  async function handleConfirmBulkDelete() {
+    if (selectedIds.length === 0) {
+      return;
+    }
+    setBulkDeleting(true);
+    const result = await runBulkDelete(
+      selectedIds,
+      (id) => services.payments.adminRemoveInvoice(id),
+      "Failed to delete invoice.",
+    );
+    setBulkDeleting(false);
+    setBulkDeleteOpen(false);
+
+    if (result.deletedIds.length > 0) {
+      showSuccess(`Deleted ${result.deletedIds.length} invoice(s).`);
+    }
+    if (result.failedIds.length > 0) {
+      showError(
+        `Failed to delete ${result.failedIds.length} invoice(s): ${result.lastErrorMessage ?? "Unknown error"}`,
+      );
+    }
+    setSelectedIds(result.failedIds);
+    reloadInvoices();
   }
 
   const columns = useMemo<PaginatedTableColumn<InvoiceWithUser>[]>(
@@ -207,19 +296,74 @@ export function PaymentsPage() {
         id: "actions",
         label: "Actions",
         align: "right",
-        render: (row) => (
-          <Button
-            size="small"
-            variant="outlined"
-            startIcon={<EditIcon fontSize="small" />}
-            onClick={() => openEditDialog(row.invoice)}
-          >
-            Edit
-          </Button>
-        ),
+        render: (row) => {
+          const { invoice } = row;
+          const isUnpaid = invoice.status === InvoiceStatus.UNPAID;
+          const isPaid = invoice.status === InvoiceStatus.PAID;
+          const isMarkingThis = markingPaidId === invoice.id;
+          const isOpeningThis = openingLinkId === invoice.id;
+
+          return (
+            <Stack
+              direction="row"
+              spacing={0.75}
+              sx={{ justifyContent: "flex-end", flexWrap: "nowrap" }}
+            >
+              <Button
+                size="small"
+                variant="outlined"
+                color="success"
+                disabled={isPaid || isMarkingThis}
+                startIcon={
+                  isMarkingThis ? (
+                    <CircularProgress size={14} color="inherit" />
+                  ) : (
+                    <CheckCircleOutlinedIcon fontSize="small" />
+                  )
+                }
+                onClick={() => void handleSetPaid(invoice)}
+                sx={{ whiteSpace: "nowrap" }}
+              >
+                Set Paid
+              </Button>
+              <Button
+                size="small"
+                variant="outlined"
+                color="primary"
+                disabled={!isUnpaid || isOpeningThis}
+                startIcon={
+                  isOpeningThis ? (
+                    <CircularProgress size={14} color="inherit" />
+                  ) : (
+                    <OpenInNewIcon fontSize="small" />
+                  )
+                }
+                onClick={() => void handleOpenPaymentLink(invoice)}
+                sx={{ whiteSpace: "nowrap" }}
+              >
+                Open Payment Link
+              </Button>
+              <Button
+                size="small"
+                variant="outlined"
+                startIcon={<EditIcon fontSize="small" />}
+                onClick={() => openEditDialog(invoice)}
+                sx={{ whiteSpace: "nowrap" }}
+              >
+                Edit
+              </Button>
+            </Stack>
+          );
+        },
       },
     ],
-    [openEditDialog],
+    [
+      openEditDialog,
+      handleSetPaid,
+      handleOpenPaymentLink,
+      markingPaidId,
+      openingLinkId,
+    ],
   );
 
   return (
@@ -245,23 +389,30 @@ export function PaymentsPage() {
         search={searchInput}
         searchPlaceholder="Search by UUID, user, status, or description..."
         emptyMessage="No invoices match your search."
+        selectedKeys={selectedIds}
+        onSelectionChange={setSelectedIds}
+        onBulkDelete={() => setBulkDeleteOpen(true)}
         onPageChange={(nextPage) => {
           setLoading(true);
+          setSelectedIds([]);
           setPage(nextPage);
         }}
         onRowsPerPageChange={(nextLimit) => {
           setLoading(true);
+          setSelectedIds([]);
           setRowsPerPage(nextLimit);
           setPage(1);
         }}
         onSortChange={(nextOrderBy, nextSortBy) => {
           setLoading(true);
+          setSelectedIds([]);
           setOrderBy(nextOrderBy);
           setSortBy(nextSortBy);
           setPage(1);
         }}
         onSearchChange={(nextSearch) => {
           setLoading(true);
+          setSelectedIds([]);
           setSearchInput(nextSearch);
           setPage(1);
         }}
@@ -274,6 +425,17 @@ export function PaymentsPage() {
         submitting={submitting}
         onClose={() => setEditTarget(null)}
         onSubmit={handleUpdateInvoice}
+      />
+
+      <ConfirmDialog
+        open={bulkDeleteOpen}
+        title="Delete Selected Invoices"
+        message={`Delete ${selectedIds.length} selected invoice(s)? This action cannot be undone.`}
+        confirmLabel="Delete Selected"
+        confirmColor="error"
+        loading={bulkDeleting}
+        onConfirm={handleConfirmBulkDelete}
+        onCancel={() => setBulkDeleteOpen(false)}
       />
     </Stack>
   );

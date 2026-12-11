@@ -21,12 +21,9 @@ export class CarService {
 
   /**
    * Lists vehicles owned by the authenticated user.
-   * @param options Pagination, sorting, and search parameters.
    */
-  public listMine(
-    options?: Partial<PaginationOptions>,
-  ): Promise<PaginationResult<Car>> {
-    return this.client.get<PaginationResult<Car>>("/api/v1/cars/", options);
+  public listMine(): Promise<Car[]> {
+    return this.client.get<Car[]>("/api/v1/cars/");
   }
 
   /**

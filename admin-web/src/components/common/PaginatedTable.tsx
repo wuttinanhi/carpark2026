@@ -1,11 +1,15 @@
 import ClearIcon from "@mui/icons-material/Clear";
+import DeleteIcon from "@mui/icons-material/Delete";
 import SearchIcon from "@mui/icons-material/Search";
 import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Checkbox from "@mui/material/Checkbox";
 import CircularProgress from "@mui/material/CircularProgress";
 import IconButton from "@mui/material/IconButton";
 import InputAdornment from "@mui/material/InputAdornment";
 import LinearProgress from "@mui/material/LinearProgress";
 import Paper from "@mui/material/Paper";
+import Stack from "@mui/material/Stack";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell, { type TableCellProps } from "@mui/material/TableCell";
@@ -18,6 +22,10 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import type { ReactNode } from "react";
 import { SortDirection } from "@carpark/shared";
+import {
+  toggleAllVisibleIds,
+  toggleIdInSelection,
+} from "../../utils/bulk-delete";
 
 const DEFAULT_ROWS_PER_PAGE_OPTIONS = [10, 25, 50];
 const PROGRESS_BAR_HEIGHT = 4;
@@ -33,7 +41,7 @@ export interface PaginatedTableColumn<T> {
 export interface PaginatedTableProps<T> {
   columns: PaginatedTableColumn<T>[];
   rows: T[];
-  getRowKey: (row: T) => string | number;
+  getRowKey: (row: T) => number;
   totalItems: number;
   page: number;
   rowsPerPage: number;
@@ -44,6 +52,10 @@ export interface PaginatedTableProps<T> {
   searchPlaceholder?: string;
   emptyMessage?: string;
   toolbarActions?: ReactNode;
+  selectedKeys?: number[];
+  isRowSelectable?: (row: T) => boolean;
+  onSelectionChange?: (nextKeys: number[]) => void;
+  onBulkDelete?: (selectedKeys: number[]) => void;
   onPageChange: (nextPage: number) => void;
   onRowsPerPageChange: (nextLimit: number) => void;
   onSortChange: (nextOrderBy: string, nextSortBy: SortDirection) => void;
@@ -51,8 +63,8 @@ export interface PaginatedTableProps<T> {
 }
 
 /**
- * Reusable Material UI paginated table with search input, sortable headers, and loading states.
- * @param props Table columns, row data, pagination state, and event handlers.
+ * Reusable Material UI paginated table with search input, sortable headers, row checkboxes, and bulk delete.
+ * @param props Table columns, row data, pagination state, selection state, and event handlers.
  */
 export function PaginatedTable<T>({
   columns,
@@ -68,11 +80,35 @@ export function PaginatedTable<T>({
   searchPlaceholder = "Search...",
   emptyMessage = "No records found.",
   toolbarActions,
+  selectedKeys,
+  isRowSelectable,
+  onSelectionChange,
+  onBulkDelete,
   onPageChange,
   onRowsPerPageChange,
   onSortChange,
   onSearchChange,
 }: PaginatedTableProps<T>) {
+  const selectionEnabled =
+    selectedKeys !== undefined && onSelectionChange !== undefined;
+  const activeSelectedKeys = selectedKeys ?? [];
+  const selectableRowKeys = selectionEnabled
+    ? rows
+        .filter((row) => (isRowSelectable ? isRowSelectable(row) : true))
+        .map((row) => getRowKey(row))
+    : [];
+  const selectedOnPageCount = selectableRowKeys.filter((key) =>
+    activeSelectedKeys.includes(key),
+  ).length;
+  const allOnPageSelected =
+    selectableRowKeys.length > 0 &&
+    selectedOnPageCount === selectableRowKeys.length;
+  const someOnPageSelected =
+    selectedOnPageCount > 0 && selectedOnPageCount < selectableRowKeys.length;
+  const totalColumnCount = columns.length + (selectionEnabled ? 1 : 0);
+  const showBulkDelete =
+    selectionEnabled && onBulkDelete !== undefined && activeSelectedKeys.length > 0;
+
   function handleSortClick(field: string) {
     const isSameField = orderBy === field;
     const nextDirection =
@@ -84,7 +120,7 @@ export function PaginatedTable<T>({
 
   return (
     <Paper variant="outlined" sx={{ overflow: "hidden" }}>
-      {(onSearchChange || toolbarActions) && (
+      {(onSearchChange || toolbarActions || showBulkDelete) && (
         <Box
           sx={{
             p: 2,
@@ -128,7 +164,21 @@ export function PaginatedTable<T>({
           ) : (
             <Box />
           )}
-          {toolbarActions && <Box>{toolbarActions}</Box>}
+          {(showBulkDelete || toolbarActions) && (
+            <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
+              {showBulkDelete && (
+                <Button
+                  variant="outlined"
+                  color="error"
+                  startIcon={<DeleteIcon />}
+                  onClick={() => onBulkDelete(activeSelectedKeys)}
+                >
+                  Delete Selected ({activeSelectedKeys.length})
+                </Button>
+              )}
+              {toolbarActions}
+            </Stack>
+          )}
         </Box>
       )}
 
@@ -140,6 +190,25 @@ export function PaginatedTable<T>({
         <Table>
           <TableHead>
             <TableRow>
+              {selectionEnabled && (
+                <TableCell padding="checkbox">
+                  <Checkbox
+                    size="small"
+                    indeterminate={someOnPageSelected}
+                    checked={allOnPageSelected}
+                    disabled={selectableRowKeys.length === 0}
+                    onChange={() =>
+                      onSelectionChange(
+                        toggleAllVisibleIds(
+                          activeSelectedKeys,
+                          selectableRowKeys,
+                        ),
+                      )
+                    }
+                    slotProps={{ input: { "aria-label": "Select all rows" } }}
+                  />
+                </TableCell>
+              )}
               {columns.map((column) => {
                 const { sortField } = column;
                 const isSorted = sortField === orderBy;
@@ -167,28 +236,60 @@ export function PaginatedTable<T>({
           <TableBody>
             {loading && rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={columns.length} align="center" sx={{ py: 6 }}>
+                <TableCell
+                  colSpan={totalColumnCount}
+                  align="center"
+                  sx={{ py: 6 }}
+                >
                   <CircularProgress size={28} />
                 </TableCell>
               </TableRow>
             ) : rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={columns.length} align="center" sx={{ py: 6 }}>
+                <TableCell
+                  colSpan={totalColumnCount}
+                  align="center"
+                  sx={{ py: 6 }}
+                >
                   <Typography variant="body2" color="text.secondary">
                     {emptyMessage}
                   </Typography>
                 </TableCell>
               </TableRow>
             ) : (
-              rows.map((row) => (
-                <TableRow key={getRowKey(row)} hover>
-                  {columns.map((column) => (
-                    <TableCell key={column.id} align={column.align ?? "left"}>
-                      {column.render(row)}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))
+              rows.map((row) => {
+                const rowKey = getRowKey(row);
+                const isSelected =
+                  selectionEnabled && activeSelectedKeys.includes(rowKey);
+                const canSelect = isRowSelectable ? isRowSelectable(row) : true;
+
+                return (
+                  <TableRow key={rowKey} hover selected={isSelected}>
+                    {selectionEnabled && (
+                      <TableCell padding="checkbox">
+                        <Checkbox
+                          size="small"
+                          checked={isSelected}
+                          disabled={!canSelect}
+                          onChange={() =>
+                            onSelectionChange(
+                              toggleIdInSelection(activeSelectedKeys, rowKey),
+                            )
+                          }
+                          slotProps={{
+                            input: { "aria-label": `Select row ${rowKey}` },
+                          }}
+                        />
+                      </TableCell>
+                    )}
+                    {columns.map((column) => (
+                      <TableCell key={column.id} align={column.align ?? "left"}>
+                        {column.render(row)}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                );
+              })
             )}
           </TableBody>
         </Table>

@@ -1,4 +1,5 @@
 import type { ApiClient } from "../client/api-client.js";
+import type { MessageResponse } from "../types/common.js";
 import type { PaginationOptions, PaginationResult } from "../types/pagination.js";
 import type { UpdateUserDto, UserFull, UserShareable } from "../types/user.js";
 
@@ -43,7 +44,7 @@ export class UserService {
     options?: Partial<PaginationOptions>,
   ): Promise<PaginationResult<UserFull>> {
     return this.client.get<PaginationResult<UserFull>>(
-      "/api/v1/users/admin/",
+      "/api/v1/admin/users/",
       options,
     );
   }
@@ -54,6 +55,16 @@ export class UserService {
    * @param dto Updated user profile fields.
    */
   public adminUpdate(id: number, dto: UpdateUserDto): Promise<UserFull> {
-    return this.client.patch<UserFull>(`/api/v1/users/admin/${id}/`, dto);
+    return this.client.patch<UserFull>(`/api/v1/admin/users/${id}/`, dto);
+  }
+
+  /**
+   * Deletes a user account as an administrator.
+   * @param id Target user ID.
+   */
+  public adminRemove(id: number): Promise<MessageResponse | void> {
+    return this.client.delete<MessageResponse | void>(
+      `/api/v1/admin/users/${id}/`,
+    );
   }
 }

@@ -25,6 +25,7 @@ import { useNotification } from "../contexts/NotificationContext";
 import { useServices } from "../contexts/ServiceContext";
 import { DialogMode } from "../enums/dialog-mode.enum";
 import { useDebouncedValue } from "../hooks/use-debounced-value";
+import { runBulkDelete } from "../utils/bulk-delete";
 
 const DEFAULT_PAGE_SIZE = 10;
 const SEARCH_DEBOUNCE_MS = 300;
@@ -55,6 +56,10 @@ export function CarsPage() {
 
   const [deleteTarget, setDeleteTarget] = useState<Car | null>(null);
   const [deleting, setDeleting] = useState(false);
+
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
+  const [bulkDeleting, setBulkDeleting] = useState(false);
 
   const reloadCars = useCallback(() => {
     setLoading(true);
@@ -144,6 +149,7 @@ export function CarsPage() {
     try {
       await services.cars.adminRemove(deleteTarget.id);
       showSuccess(`Vehicle "${deleteTarget.license_plate}" deleted.`);
+      setSelectedIds((prev) => prev.filter((id) => id !== deleteTarget.id));
       setDeleteTarget(null);
       reloadCars();
     } catch (error) {
@@ -151,6 +157,31 @@ export function CarsPage() {
     } finally {
       setDeleting(false);
     }
+  }
+
+  async function handleConfirmBulkDelete() {
+    if (selectedIds.length === 0) {
+      return;
+    }
+    setBulkDeleting(true);
+    const result = await runBulkDelete(
+      selectedIds,
+      (id) => services.cars.adminRemove(id),
+      "Failed to delete vehicle.",
+    );
+    setBulkDeleting(false);
+    setBulkDeleteOpen(false);
+
+    if (result.deletedIds.length > 0) {
+      showSuccess(`Deleted ${result.deletedIds.length} vehicle(s).`);
+    }
+    if (result.failedIds.length > 0) {
+      showError(
+        `Failed to delete ${result.failedIds.length} vehicle(s): ${result.lastErrorMessage ?? "Unknown error"}`,
+      );
+    }
+    setSelectedIds(result.failedIds);
+    reloadCars();
   }
 
   const columns = useMemo<PaginatedTableColumn<Car>[]>(
@@ -252,6 +283,9 @@ export function CarsPage() {
         search={searchInput}
         searchPlaceholder="Search by license plate, type, or owner..."
         emptyMessage="No vehicles match your search."
+        selectedKeys={selectedIds}
+        onSelectionChange={setSelectedIds}
+        onBulkDelete={() => setBulkDeleteOpen(true)}
         toolbarActions={
           <Button
             variant="contained"
@@ -263,21 +297,25 @@ export function CarsPage() {
         }
         onPageChange={(nextPage) => {
           setLoading(true);
+          setSelectedIds([]);
           setPage(nextPage);
         }}
         onRowsPerPageChange={(nextLimit) => {
           setLoading(true);
+          setSelectedIds([]);
           setRowsPerPage(nextLimit);
           setPage(1);
         }}
         onSortChange={(nextOrderBy, nextSortBy) => {
           setLoading(true);
+          setSelectedIds([]);
           setOrderBy(nextOrderBy);
           setSortBy(nextSortBy);
           setPage(1);
         }}
         onSearchChange={(nextSearch) => {
           setLoading(true);
+          setSelectedIds([]);
           setSearchInput(nextSearch);
           setPage(1);
         }}
@@ -302,6 +340,17 @@ export function CarsPage() {
         loading={deleting}
         onConfirm={handleConfirmDelete}
         onCancel={() => setDeleteTarget(null)}
+      />
+
+      <ConfirmDialog
+        open={bulkDeleteOpen}
+        title="Delete Selected Vehicles"
+        message={`Delete ${selectedIds.length} selected vehicle(s)? This action cannot be undone.`}
+        confirmLabel="Delete Selected"
+        confirmColor="error"
+        loading={bulkDeleting}
+        onConfirm={handleConfirmBulkDelete}
+        onCancel={() => setBulkDeleteOpen(false)}
       />
     </Stack>
   );

@@ -1,10 +1,12 @@
 import type { ApiClient } from "../client/api-client.js";
+import type { MessageResponse } from "../types/common.js";
 import type { PaginationOptions, PaginationResult } from "../types/pagination.js";
 import type {
   AdminUpdateInvoiceDto,
   Invoice,
   InvoiceWithUser,
   PayInvoiceResponse,
+  PaymentLinkResponse,
   StripePublicKeyResponse,
 } from "../types/payment.js";
 
@@ -75,6 +77,31 @@ export class PaymentService {
     return this.client.patch<Invoice>(
       `/api/v1/admin/payments/invoices/${id}/`,
       dto,
+    );
+  }
+
+  /**
+   * Deletes an invoice record as an administrator.
+   * @param id Invoice ID.
+   */
+  public adminRemoveInvoice(id: number): Promise<MessageResponse | void> {
+    return this.client.delete<MessageResponse | void>(
+      `/api/v1/admin/payments/invoices/${id}/`,
+    );
+  }
+
+  /**
+   * Creates a Stripe hosted Checkout payment link for an unpaid invoice (admin only).
+   * @param id Invoice ID.
+   * @param returnUrl Optional URL to redirect back to after payment or cancel.
+   */
+  public adminCreatePaymentLink(
+    id: number,
+    returnUrl?: string,
+  ): Promise<PaymentLinkResponse> {
+    return this.client.post<PaymentLinkResponse>(
+      `/api/v1/admin/payments/invoices/${id}/payment-link/`,
+      returnUrl ? { return_url: returnUrl } : undefined,
     );
   }
 }

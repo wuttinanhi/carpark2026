@@ -38,6 +38,13 @@ export interface PayInvoiceResponse {
 }
 
 /**
+ * Response containing a Stripe hosted Checkout URL for paying an invoice.
+ */
+export interface PaymentLinkResponse {
+  url: string;
+}
+
+/**
  * Payload for an administrator updating an invoice.
  */
 export interface AdminUpdateInvoiceDto {

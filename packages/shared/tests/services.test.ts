@@ -112,8 +112,9 @@ describe("Domain services and registry", () => {
       phone_number: "0899999999",
       citizen_id: "1234567890123",
     });
+    await services.users.adminRemove(5);
 
-    await services.cars.listMine(pagination);
+    await services.cars.listMine();
     await services.cars.create({ license_plate: "1กก-1234", car_type: "Sedan" });
     await services.cars.update(3, { license_plate: "1กก-1234", car_type: "SUV" });
     await services.cars.remove(3);
@@ -132,7 +133,7 @@ describe("Domain services and registry", () => {
     await services.cars.adminRemove(9);
 
     await services.parkingLots.listAvailable();
-    await services.parkingLots.adminList(pagination);
+    await services.parkingLots.adminList();
     await services.parkingLots.adminCreate({ location: "A-01", open_status: true });
     await services.parkingLots.adminUpdate(4, { location: "A-02", open_status: false });
     await services.parkingLots.adminRemove(4);
@@ -148,13 +149,11 @@ describe("Domain services and registry", () => {
       ["GET", "http://localhost:8080/api/v1/users/5/"],
       [
         "GET",
-        "http://localhost:8080/api/v1/users/admin/?page=1&limit=10&order_by=id&sort_by=ASC&search=abc",
+        "http://localhost:8080/api/v1/admin/users/?page=1&limit=10&order_by=id&sort_by=ASC&search=abc",
       ],
-      ["PATCH", "http://localhost:8080/api/v1/users/admin/5/"],
-      [
-        "GET",
-        "http://localhost:8080/api/v1/cars/?page=1&limit=10&order_by=id&sort_by=ASC&search=abc",
-      ],
+      ["PATCH", "http://localhost:8080/api/v1/admin/users/5/"],
+      ["DELETE", "http://localhost:8080/api/v1/admin/users/5/"],
+      ["GET", "http://localhost:8080/api/v1/cars/"],
       ["POST", "http://localhost:8080/api/v1/cars/"],
       ["PATCH", "http://localhost:8080/api/v1/cars/3/"],
       ["DELETE", "http://localhost:8080/api/v1/cars/3/"],
@@ -170,10 +169,7 @@ describe("Domain services and registry", () => {
       ["PATCH", "http://localhost:8080/api/v1/admin/cars/9/"],
       ["DELETE", "http://localhost:8080/api/v1/admin/cars/9/"],
       ["GET", "http://localhost:8080/api/v1/parking-lots/available/"],
-      [
-        "GET",
-        "http://localhost:8080/api/v1/admin/parking-lots/?page=1&limit=10&order_by=id&sort_by=ASC&search=abc",
-      ],
+      ["GET", "http://localhost:8080/api/v1/admin/parking-lots/"],
       ["POST", "http://localhost:8080/api/v1/admin/parking-lots/"],
       ["PATCH", "http://localhost:8080/api/v1/admin/parking-lots/4/"],
       ["DELETE", "http://localhost:8080/api/v1/admin/parking-lots/4/"],
@@ -195,6 +191,7 @@ describe("Domain services and registry", () => {
     await services.reservations.end(11);
     await services.reservations.adminList({ page: 1, limit: 20 });
     await services.reservations.adminEnd(11);
+    await services.reservations.adminRemove(11);
 
     await services.payments.getStripePublicKey();
     await services.payments.listMyInvoices({ page: 1, limit: 10 });
@@ -205,6 +202,11 @@ describe("Domain services and registry", () => {
       status: InvoiceStatus.PAID,
       description: "Manual settlement",
     });
+    await services.payments.adminRemoveInvoice(15);
+    await services.payments.adminCreatePaymentLink(
+      15,
+      "http://localhost:8082/dashboard/payments",
+    );
 
     await services.chat.listChatHeads({ page: 1, limit: 20 });
     await services.chat.listMessages({
@@ -228,6 +230,7 @@ describe("Domain services and registry", () => {
       ["POST", "http://localhost:8080/api/v1/reservations/11/end/"],
       ["GET", "http://localhost:8080/api/v1/admin/reservations/?page=1&limit=20"],
       ["POST", "http://localhost:8080/api/v1/admin/reservations/11/end/"],
+      ["DELETE", "http://localhost:8080/api/v1/admin/reservations/11/"],
       ["GET", "http://localhost:8080/api/v1/payments/stripe/public-key/"],
       ["GET", "http://localhost:8080/api/v1/payments/invoices/?page=1&limit=10"],
       ["POST", "http://localhost:8080/api/v1/payments/invoices/15/pay/"],
@@ -236,6 +239,11 @@ describe("Domain services and registry", () => {
         "http://localhost:8080/api/v1/admin/payments/invoices/?page=1&limit=10",
       ],
       ["PATCH", "http://localhost:8080/api/v1/admin/payments/invoices/15/"],
+      ["DELETE", "http://localhost:8080/api/v1/admin/payments/invoices/15/"],
+      [
+        "POST",
+        "http://localhost:8080/api/v1/admin/payments/invoices/15/payment-link/",
+      ],
       ["GET", "http://localhost:8080/api/v1/chat/heads/?page=1&limit=20"],
       [
         "GET",

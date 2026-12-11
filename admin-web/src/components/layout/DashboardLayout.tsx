@@ -129,18 +129,38 @@ export function DashboardLayout() {
         })}
       </List>
       <Divider />
-      <Box sx={{ p: 2 }}>
-        <Typography variant="body2" sx={{ fontWeight: 600 }} noWrap>
-          {user ? `${user.firstname} ${user.lastname}` : "Administrator"}
-        </Typography>
-        <Typography
-          variant="caption"
-          color="text.secondary"
-          noWrap
-          sx={{ display: "block" }}
+      <Box
+        sx={{
+          p: 2,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "flex-end",
+          textAlign: "right",
+          gap: 1,
+        }}
+      >
+        <Box sx={{ maxWidth: "100%" }}>
+          <Typography variant="body2" sx={{ fontWeight: 600 }} noWrap>
+            {user ? `${user.firstname} ${user.lastname}` : "Administrator"}
+          </Typography>
+          <Typography
+            variant="caption"
+            color="text.secondary"
+            noWrap
+            sx={{ display: "block" }}
+          >
+            {user?.email ?? ""}
+          </Typography>
+        </Box>
+        <Button
+          variant="outlined"
+          color="inherit"
+          size="small"
+          startIcon={<LogoutIcon />}
+          onClick={() => void handleLogout()}
         >
-          {user?.email ?? ""}
-        </Typography>
+          Logout
+        </Button>
       </Box>
     </Box>
   );
@@ -172,22 +192,6 @@ export function DashboardLayout() {
           <Typography variant="h6" noWrap sx={{ flexGrow: 1 }}>
             {activeItem?.label ?? "Dashboard"}
           </Typography>
-          <Typography
-            variant="body2"
-            color="text.secondary"
-            sx={{ mr: 2, display: { xs: "none", sm: "block" } }}
-          >
-            {user?.email}
-          </Typography>
-          <Button
-            variant="outlined"
-            color="inherit"
-            size="small"
-            startIcon={<LogoutIcon />}
-            onClick={() => void handleLogout()}
-          >
-            Logout
-          </Button>
         </Toolbar>
       </AppBar>
 
