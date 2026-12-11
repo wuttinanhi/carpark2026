@@ -75,14 +75,14 @@ Reference codebase: `./legacy` (read-only reference; all new directories are cre
   - [x] Write pytest tests with mocked Stripe SDK covering PaymentIntent creation, invalid/valid webhook signatures, duplicate webhook idempotency, and `sync_unpaid_invoices`.
 - Done when: `uv run pytest` passes all payment/webhook/sync tests, and `docker compose -f docker-compose.stripe.yml up` forwards test Stripe events to `/api/v1/payments/stripe/webhook/` with `200 OK`.
 
-### Phase 6: Django API — Real-Time Chat (REST + Django Channels WebSockets) [STATUS: TODO]
+### Phase 6: Django API — Real-Time Chat (REST + Django Channels WebSockets) [STATUS: DONE]
 - Goal: Implement real-time user-to-user and user-to-admin messaging using Django Channels native WebSockets and paginated REST history.
 - Tasks:
-  - [ ] Implement `chat` app models (`ChatMessage`: `from_user`, `to_user`, `message`, `send_date`; `ChatHead`: `user`, `target_user`, `last_update_date` with unique constraint on `(user, target_user)`).
-  - [ ] Implement REST endpoints: `GET /api/v1/chat/heads/` (paginated with `target_user` and `last_chat`) and `GET /api/v1/chat/messages/?to_user_id=<id>` (paginated conversation history).
-  - [ ] Configure `api/config/asgi.py` with Django Channels `ProtocolTypeRouter`, JWT WebSocket auth middleware, and `ChatConsumer` at `/ws/chat/`.
-  - [ ] Implement `ChatConsumer` supporting JSON `chat.send` events, persisting `ChatMessage`, upserting `ChatHead` for both users, and broadcasting `chat.receive` to both `user_<id>` channel groups.
-  - [ ] Write pytest + `channels.testing.WebsocketCommunicator` async tests verifying auth rejection, message persistence, real-time delivery to both users, and `ChatHead` updates.
+  - [x] Implement `chat` app models (`ChatMessage`: `from_user`, `to_user`, `message`, `send_date`; `ChatHead`: `user`, `target_user`, `last_update_date` with unique constraint on `(user, target_user)`).
+  - [x] Implement REST endpoints: `GET /api/v1/chat/heads/` (paginated with `target_user` and `last_chat`) and `GET /api/v1/chat/messages/?to_user_id=<id>` (paginated conversation history).
+  - [x] Configure `api/config/asgi.py` with Django Channels `ProtocolTypeRouter`, JWT WebSocket auth middleware, and `ChatConsumer` at `/ws/chat/`.
+  - [x] Implement `ChatConsumer` supporting JSON `chat.send` events, persisting `ChatMessage`, upserting `ChatHead` for both users, and broadcasting `chat.receive` to both `user_<id>` channel groups.
+  - [x] Write pytest + `channels.testing.WebsocketCommunicator` async tests verifying auth rejection, message persistence, real-time delivery to both users, and `ChatHead` updates.
 - Done when: `uv run pytest` passes all REST and async WebSocket chat tests and Daphne serves both HTTP and `/ws/chat/` on port `8080`.
 
 ### Phase 7: Shared TypeScript Library (`packages/shared`) [STATUS: DONE]
