@@ -3,17 +3,23 @@ import { StyleSheet, View } from "react-native";
 import { Button, List, Text, TextInput } from "react-native-paper";
 import { useServices } from "@/contexts/ServiceContext";
 import { SnackbarVariant } from "@/enums/snackbar-variant.enum";
+import { getDefaultApiUrl } from "@/services/api-url-storage";
 
 export interface ApiUrlSectionProps {
   defaultExpanded?: boolean;
+  onInputFocus?: () => void;
 }
 
 /**
  * Expandable API server URL configuration panel persisted via AsyncStorage.
- * @param props Optional initial expansion state.
+ * @param props Optional initial expansion state and input focus callback.
  */
-export function ApiUrlSection({ defaultExpanded = false }: ApiUrlSectionProps) {
+export function ApiUrlSection({
+  defaultExpanded = false,
+  onInputFocus,
+}: ApiUrlSectionProps) {
   const { apiUrl, setApiUrl, resetApiUrl, showSnackbar } = useServices();
+  const defaultApiUrl = getDefaultApiUrl();
   const [expanded, setExpanded] = useState<boolean>(defaultExpanded);
   const [draftUrl, setDraftUrl] = useState<string>(apiUrl);
   const [saving, setSaving] = useState<boolean>(false);
@@ -62,14 +68,15 @@ export function ApiUrlSection({ defaultExpanded = false }: ApiUrlSectionProps) {
     >
       <View style={styles.content}>
         <Text variant="bodySmall" style={styles.hint}>
-          Use http://10.0.2.2:8080 for Android emulator or your LAN IP for a
-          physical device.
+          Build default: {defaultApiUrl}. Tap Reset to restore the build default
+          or enter a custom URL.
         </Text>
         <TextInput
           label="API Base URL"
           mode="outlined"
           value={draftUrl}
           onChangeText={setDraftUrl}
+          onFocus={onInputFocus}
           autoCapitalize="none"
           autoCorrect={false}
           keyboardType="url"

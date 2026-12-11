@@ -1,8 +1,4 @@
-import {
-  extractApiErrorMessage,
-  SortDirection,
-  type Car,
-} from "@carpark/shared";
+import { extractApiErrorMessage, type Car } from "@carpark/shared";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import { FlatList, RefreshControl, StyleSheet, View } from "react-native";
@@ -23,8 +19,6 @@ import { useServices } from "@/contexts/ServiceContext";
 import { CarFormMode } from "@/enums/car-form-mode.enum";
 import { SnackbarVariant } from "@/enums/snackbar-variant.enum";
 
-const PAGE_LIMIT = 10;
-
 /**
  * Driver vehicle management and license-plate owner lookup screen.
  */
@@ -33,11 +27,8 @@ export default function CarsScreen() {
   const { services, showSnackbar } = useServices();
 
   const [cars, setCars] = useState<Car[]>([]);
-  const [page, setPage] = useState<number>(1);
-  const [totalPages, setTotalPages] = useState<number>(1);
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
-  const [loadingMore, setLoadingMore] = useState<boolean>(false);
 
   const [formVisible, setFormVisible] = useState<boolean>(false);
   const [formMode, setFormMode] = useState<CarFormMode>(CarFormMode.ADD);
@@ -50,31 +41,21 @@ export default function CarsScreen() {
   const [lookupResult, setLookupResult] = useState<Car | null>(null);
   const [lookupError, setLookupError] = useState<string | null>(null);
 
-  const loadCars = useCallback(
-    async (targetPage: number, append: boolean) => {
-      try {
-        const result = await services.cars.listMine({
-          page: targetPage,
-          limit: PAGE_LIMIT,
-          order_by: "id",
-          sort_by: SortDirection.ASC,
-        });
-        setPage(result.current_page);
-        setTotalPages(Math.max(1, result.total_page));
-        setCars((prev) => (append ? [...prev, ...result.data] : result.data));
-      } catch (err) {
-        showSnackbar(extractApiErrorMessage(err), SnackbarVariant.ERROR);
-      }
-    },
-    [services, showSnackbar],
-  );
+  const loadCars = useCallback(async () => {
+    try {
+      const result = await services.cars.listMine();
+      setCars(result);
+    } catch (err) {
+      showSnackbar(extractApiErrorMessage(err), SnackbarVariant.ERROR);
+    }
+  }, [services, showSnackbar]);
 
   useFocusEffect(
     useCallback(() => {
       let active = true;
       async function initialLoad() {
         setLoading(true);
-        await loadCars(1, false);
+        await loadCars();
         if (active) {
           setLoading(false);
         }
@@ -88,17 +69,8 @@ export default function CarsScreen() {
 
   const handleRefresh = async () => {
     setRefreshing(true);
-    await loadCars(1, false);
+    await loadCars();
     setRefreshing(false);
-  };
-
-  const handleLoadMore = async () => {
-    if (loadingMore || page >= totalPages) {
-      return;
-    }
-    setLoadingMore(true);
-    await loadCars(page + 1, true);
-    setLoadingMore(false);
   };
 
   const handleOpenAdd = () => {
@@ -122,7 +94,7 @@ export default function CarsScreen() {
       await services.cars.remove(deletingCar.id);
       showSnackbar("Vehicle removed", SnackbarVariant.SUCCESS);
       setDeletingCar(null);
-      await loadCars(1, false);
+      await loadCars();
     } catch (err) {
       showSnackbar(extractApiErrorMessage(err), SnackbarVariant.ERROR);
     } finally {
@@ -266,19 +238,6 @@ export default function CarsScreen() {
             </View>
           )
         }
-        ListFooterComponent={
-          page < totalPages ? (
-            <Button
-              mode="outlined"
-              onPress={() => void handleLoadMore()}
-              loading={loadingMore}
-              disabled={loadingMore}
-              style={styles.loadMoreButton}
-            >
-              Load More
-            </Button>
-          ) : null
-        }
       />
 
       <FAB
@@ -293,7 +252,7 @@ export default function CarsScreen() {
         mode={formMode}
         initialCar={editingCar}
         onDismiss={() => setFormVisible(false)}
-        onSuccess={() => loadCars(1, false)}
+        onSuccess={() => loadCars()}
       />
 
       <ConfirmDialog
@@ -359,9 +318,6 @@ const styles = StyleSheet.create({
   },
   muted: {
     opacity: 0.7,
-  },
-  loadMoreButton: {
-    marginTop: 8,
   },
   fab: {
     position: "absolute",

@@ -1,6 +1,5 @@
 import {
   extractApiErrorMessage,
-  SortDirection,
   type Car,
   type ParkingLotAvailable,
 } from "@carpark/shared";
@@ -40,12 +39,7 @@ export default function CreateReservationScreen() {
     setErrorMessage(null);
     try {
       const [carResult, lotResult] = await Promise.all([
-        services.cars.listMine({
-          page: 1,
-          limit: 50,
-          order_by: "id",
-          sort_by: SortDirection.ASC,
-        }),
+        services.cars.listMine(),
         services.parkingLots.listAvailable(),
       ]);
 
@@ -53,12 +47,12 @@ export default function CreateReservationScreen() {
         (lot) => lot.open_status && lot.available,
       );
 
-      setCars(carResult.data);
+      setCars(carResult);
       setLots(availableLots);
       setSelectedCarId((prev) =>
-        prev && carResult.data.some((car) => car.id === prev)
+        prev && carResult.some((car) => car.id === prev)
           ? prev
-          : (carResult.data[0]?.id ?? null),
+          : (carResult[0]?.id ?? null),
       );
       setSelectedLotId((prev) =>
         prev && availableLots.some((lot) => lot.id === prev)

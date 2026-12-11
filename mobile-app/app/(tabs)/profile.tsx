@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
-import { useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { useRef, useState } from "react";
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from "react-native";
 import { Button, Card, Divider, List, Surface, Text } from "react-native-paper";
 import { ApiUrlSection } from "@/components/ApiUrlSection";
 import { ChangePasswordDialog } from "@/components/ChangePasswordDialog";
@@ -19,6 +19,7 @@ export default function ProfileScreen() {
   const [editVisible, setEditVisible] = useState<boolean>(false);
   const [passwordVisible, setPasswordVisible] = useState<boolean>(false);
   const [loggingOut, setLoggingOut] = useState<boolean>(false);
+  const scrollViewRef = useRef<ScrollView | null>(null);
 
   const handleLogout = async () => {
     setLoggingOut(true);
@@ -39,7 +40,13 @@ export default function ProfileScreen() {
     <View style={styles.container}>
       <ScreenHeader title="Profile" />
 
-      <ScrollView contentContainerStyle={styles.scrollContent}>
+      <KeyboardAvoidingView style={styles.flex} behavior="padding">
+        <ScrollView
+          ref={scrollViewRef}
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets
+        >
         <Card mode="elevated" style={styles.card}>
           <Card.Content style={styles.profileContent}>
             <Text variant="headlineSmall">
@@ -80,7 +87,13 @@ export default function ProfileScreen() {
         </Card>
 
         <Surface style={styles.apiCard} elevation={1}>
-          <ApiUrlSection />
+          <ApiUrlSection
+            onInputFocus={() => {
+              setTimeout(() => {
+                scrollViewRef.current?.scrollToEnd({ animated: true });
+              }, 150);
+            }}
+          />
         </Surface>
 
         <Button
@@ -94,6 +107,7 @@ export default function ProfileScreen() {
           Sign Out
         </Button>
       </ScrollView>
+      </KeyboardAvoidingView>
 
       <EditProfileDialog
         visible={editVisible}
@@ -114,8 +128,12 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#F5F7FA",
   },
+  flex: {
+    flex: 1,
+  },
   scrollContent: {
     padding: 16,
+    paddingBottom: 48,
     gap: 16,
   },
   card: {
