@@ -21,14 +21,14 @@ Reference codebase: `./legacy` (read-only reference; all new directories are cre
 
 ---
 
-### Phase 1: Monorepo, Docker Infrastructure & Scripts Foundation [STATUS: TODO]
+### Phase 1: Monorepo, Docker Infrastructure & Scripts Foundation [STATUS: DONE]
 - Goal: Establish root pnpm workspace, MySQL + Adminer Docker Compose setup, aligned Stripe Compose config, and base operational scripts.
 - Tasks:
-  - [ ] Create root `package.json`, `pnpm-workspace.yaml` (`packages/*`, `admin-web`, `mobile-app`), and shared `.editorconfig`/base TS config.
-  - [ ] Create `.env.example` documenting all required MySQL, Django, JWT, Admin seed, and Stripe variables (never committing secrets).
-  - [ ] Create `docker-compose.yml` with `mysql` (`mysql:9.4.0`), `mysql_test` (port `3307`), and `adminer` (port `8081`, replacing legacy phpMyAdmin), using `Asia/Bangkok` timezone and healthchecks.
-  - [ ] Update `docker-compose.stripe.yml` default `FORWARD_TO` to `http://host.docker.internal:8080/api/v1/payments/stripe/webhook/`.
-  - [ ] Create executable scripts in `scripts/`: `compose-up.sh`, `compose-down.sh`, and `compose-stripe-up.sh`.
+  - [x] Create root `package.json`, `pnpm-workspace.yaml` (`packages/*`, `admin-web`, `mobile-app`), and shared `.editorconfig`/base TS config.
+  - [x] Create `.env.example` documenting all required MySQL, Django, JWT, Admin seed, and Stripe variables (never committing secrets).
+  - [x] Create `docker-compose.yml` with `mysql` (`mysql:9.4.0`), `mysql_test` (port `3307`), and `adminer` (port `8081`, replacing legacy phpMyAdmin), using `Asia/Bangkok` timezone and healthchecks.
+  - [x] Update `docker-compose.stripe.yml` default `FORWARD_TO` to `http://host.docker.internal:8080/api/v1/payments/stripe/webhook/`.
+  - [x] Create executable scripts in `scripts/`: `compose-up.sh`, `compose-down.sh`, and `compose-stripe-up.sh`.
 - Done when: `pnpm install` succeeds at root, `docker compose up -d mysql adminer` starts healthy, Adminer UI is reachable and connects to `mysql`, and `bash -n scripts/*.sh` passes.
 
 ### Phase 2: Django API Core, Custom User Model & JWT Auth [STATUS: TODO]

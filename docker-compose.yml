@@ -1,0 +1,57 @@
+volumes:
+  mysql_data:
+  mysql_test_data:
+
+services:
+  mysql:
+    image: mysql:9.4.0
+    container_name: carpark-mysql
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Asia/Bangkok}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-appdb}
+      MYSQL_USER: ${MYSQL_USER:-dev}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-devpwd}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpwd}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  mysql_test:
+    image: mysql:9.4.0
+    container_name: carpark-mysql-test
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Asia/Bangkok}
+      MYSQL_DATABASE: appdb
+      MYSQL_USER: dev
+      MYSQL_PASSWORD: devpwd
+      MYSQL_ROOT_PASSWORD: devroot
+    volumes:
+      - mysql_test_data:/var/lib/mysql
+    ports:
+      - "3307:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  adminer:
+    image: adminer:latest
+    container_name: carpark-adminer
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      TZ: ${TZ:-Asia/Bangkok}
+      ADMINER_DEFAULT_SERVER: mysql
+    ports:
+      - "8081:8080"
