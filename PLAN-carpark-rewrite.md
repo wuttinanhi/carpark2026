@@ -63,16 +63,16 @@ Reference codebase: `./legacy` (read-only reference; all new directories are cre
   - [x] Write pytest tests covering double-booking prevention, ownership checks, ending reservations, and all billing tiers.
 - Done when: `uv run pytest` passes all reservation and billing calculation tests with zero regressions.
 
-### Phase 5: Django API — Stripe Payments, Webhook & Unpaid-Invoice Sync [STATUS: TODO]
+### Phase 5: Django API — Stripe Payments, Webhook & Unpaid-Invoice Sync [STATUS: DONE]
 - Goal: Complete Stripe PaymentIntent creation, verified webhook handling aligned with `docker-compose.stripe.yml`, admin invoice endpoints, periodic unpaid-invoice reconciliation, and mock data seeder.
 - Tasks:
-  - [ ] Implement `GET /api/v1/payments/stripe/public-key/` returning configured `STRIPE_PUBLISHABLE_KEY`.
-  - [ ] Implement `POST /api/v1/payments/invoices/<id>/pay/` validating ownership, `UNPAID` status, and `>= 10 THB` minimum; creates Stripe `PaymentIntent` (`currency="thb"`, `payment_method_types=["card"]`, invoice metadata), saves `stripe_payment_intent_id`, and returns `stripe_client_secret`.
-  - [ ] Implement `POST /api/v1/payments/stripe/webhook/` verifying `Stripe-Signature` with `STRIPE_WEBHOOK_SECRET` and idempotently marking the matching invoice `PAID` on `payment_intent.succeeded`.
-  - [ ] Implement `/api/v1/payments/invoices/` (paginated user list) and `/api/v1/admin/payments/invoices/` (paginated searchable list + PATCH update for `charge_amount`, `status`, `description`).
-  - [ ] Implement `sync_unpaid_invoices` Django management command and add an `invoice-sync` Compose service running a standalone loop script (`api/scripts/run-invoice-sync.sh`, 30s interval, skipped when Stripe keys are unset).
-  - [ ] Add `seed_mock_data` management command mirroring `legacy/car-parking-reservation-api/mock/` for dev/demo data.
-  - [ ] Write pytest tests with mocked Stripe SDK covering PaymentIntent creation, invalid/valid webhook signatures, duplicate webhook idempotency, and `sync_unpaid_invoices`.
+  - [x] Implement `GET /api/v1/payments/stripe/public-key/` returning configured `STRIPE_PUBLISHABLE_KEY`.
+  - [x] Implement `POST /api/v1/payments/invoices/<id>/pay/` validating ownership, `UNPAID` status, and `>= 10 THB` minimum; creates Stripe `PaymentIntent` (`currency="thb"`, `payment_method_types=["card"]`, invoice metadata), saves `stripe_payment_intent_id`, and returns `stripe_client_secret`.
+  - [x] Implement `POST /api/v1/payments/stripe/webhook/` verifying `Stripe-Signature` with `STRIPE_WEBHOOK_SECRET` and idempotently marking the matching invoice `PAID` on `payment_intent.succeeded`.
+  - [x] Implement `/api/v1/payments/invoices/` (paginated user list) and `/api/v1/admin/payments/invoices/` (paginated searchable list + PATCH update for `charge_amount`, `status`, `description`).
+  - [x] Implement `sync_unpaid_invoices` Django management command and add an `invoice-sync` Compose service running a standalone loop script (`api/scripts/run-invoice-sync.sh`, 30s interval, skipped when Stripe keys are unset).
+  - [x] Add `seed_mock_data` management command mirroring `legacy/car-parking-reservation-api/mock/` for dev/demo data.
+  - [x] Write pytest tests with mocked Stripe SDK covering PaymentIntent creation, invalid/valid webhook signatures, duplicate webhook idempotency, and `sync_unpaid_invoices`.
 - Done when: `uv run pytest` passes all payment/webhook/sync tests, and `docker compose -f docker-compose.stripe.yml up` forwards test Stripe events to `/api/v1/payments/stripe/webhook/` with `200 OK`.
 
 ### Phase 6: Django API — Real-Time Chat (REST + Django Channels WebSockets) [STATUS: TODO]

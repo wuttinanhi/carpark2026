@@ -1,7 +1,10 @@
 """Serializers for billing invoice representations."""
 
+from typing import Any
+
 from rest_framework import serializers
 
+from accounts.serializers import UserShareableSerializer
 from payments.models import Invoice
 
 
@@ -27,3 +30,14 @@ class InvoiceSerializer(serializers.ModelSerializer):
             "description",
         )
         read_only_fields = fields
+
+
+class InvoiceWithUserSerializer(serializers.Serializer):
+    """Expanded invoice record paired with shareable owner details."""
+
+    def to_representation(self, instance: Invoice) -> dict[str, Any]:
+        """Serialize invoice alongside shareable user details."""
+        return {
+            "invoice": InvoiceSerializer(instance).data,
+            "user": UserShareableSerializer(instance.user).data,
+        }

@@ -13,7 +13,7 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev
 
 COPY . .
-RUN chmod +x /app/scripts/entrypoint.sh
+RUN chmod +x /app/scripts/*.sh
 
 EXPOSE 8080
 
