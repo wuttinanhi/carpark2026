@@ -1,0 +1,90 @@
+volumes:
+  db_storage:
+
+services:
+  nginx:
+    container_name: nginx
+    restart: always
+    image: nginx
+    build:
+      context: ${PWD}/
+      dockerfile: Dockerfile.nginx
+    ports:
+      - "80:80"
+    environment:
+      # timezone settings
+      TZ: "Asia/Bangkok"
+
+  adminweb2025:
+    container_name: adminweb2025
+    restart: always
+    image: docker.io/wuttinanhi/car-parking-reservation-admin-web-2025:latest
+    environment:
+      VITE_API_URL: "http://localhost:80"
+      # timezone settings
+      TZ: "Asia/Bangkok"
+    ports:
+      - "3000:80"
+
+  apiserver:
+    container_name: apiserver
+    restart: always
+    image: docker.io/wuttinanhi/car-parking-reservation-api:latest
+    build:
+      context: ${PWD}/car-parking-reservation-api
+      dockerfile: ./Dockerfile
+    environment:
+      # app settings
+      ENV: production
+      PORT: 5000
+      ADMIN_KEY: dev
+      BCRYPT_SALT: 10
+      # app admin settings
+      ADMIN_EMAIL: admin@example.com
+      ADMIN_PASSWORD: adminpwd
+      # stripe settings
+      STRIPE_PUBLIC_KEY: UPDATE_ME
+      STRIPE_SECRET_KEY: UPDATE_ME
+      STRIPE_WEBHOOK_SECRET: UPDATE_ME
+      # database settings
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USER: dev
+      MYSQL_PASSWORD: devpwd
+      MYSQL_DATABASE: appdb
+      MYSQL_ROOT_PASSWORD: rootpwd
+      # timezone settings
+      TZ: "Asia/Bangkok"
+    ports:
+      - 5000:5000
+
+  mysql:
+    container_name: mysql
+    restart: always
+    image: mysql:9.4.0
+    volumes:
+      - db_storage:/var/lib/mysql
+    ports:
+      - 3306:3306
+    environment:
+      MYSQL_USER: dev
+      MYSQL_PASSWORD: devpwd
+      MYSQL_DATABASE: appdb
+      MYSQL_ROOT_PASSWORD: rootpwd
+      # timezone settings
+      TZ: "Asia/Bangkok"
+
+  phpmyadmin:
+    container_name: phpmyadmin
+    restart: always
+    image: phpmyadmin
+    ports:
+      - 8080:80
+    environment:
+      PMA_HOST: mysql
+      PMA_DATABASE: appdb
+      # ask user and password on production
+      # PMA_USER: dev
+      # PMA_PASSWORD: devpwd
+      # timezone settings
+      TZ: "Asia/Bangkok"

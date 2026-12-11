@@ -1,0 +1,3 @@
+FROM docker.io/wuttinanhi/car-parking-reservation-admin-web-2025:2.0.5
+ARG VITE_API_URL=http://UPDATE-ME:5000
+RUN pnpm build

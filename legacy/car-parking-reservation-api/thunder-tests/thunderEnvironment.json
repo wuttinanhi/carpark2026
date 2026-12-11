@@ -1,0 +1,35 @@
+[
+  {
+    "_id": "99e59d5a-e5fa-450f-9cc1-4ade3a66969b",
+    "name": "dev",
+    "default": true,
+    "sortNum": 10000,
+    "created": "2022-09-19T03:40:08.517Z",
+    "modified": "2022-10-19T03:44:33.133Z",
+    "data": [
+      {
+        "name": "BASE_API_URL",
+        "value": "http://127.0.0.1:5000"
+      },
+      {
+        "name": "JWT_TOKEN",
+        "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoyLCJpYXQiOjE2NjYxNTEwNjYsImV4cCI6MTY2NjU4MzA2Nn0.XIg8qNETuluGa8iqo-cq_DclUTDSOQ00SJDA8grw9e0"
+      },
+      {
+        "name": "ADMIN_KEY",
+        "value": "@Dev12345"
+      }
+    ]
+  },
+  {
+    "_id": "3a9fa772-d298-4dec-9fa9-cce91bc6bc4d",
+    "name": "(Local Env)",
+    "default": false,
+    "global": true,
+    "local": true,
+    "sortNum": -2,
+    "created": "2022-09-19T12:53:31.598Z",
+    "modified": "2022-09-19T12:53:31.598Z",
+    "data": []
+  }
+]

@@ -1,0 +1,97 @@
+volumes:
+  db_storage:
+  db_storage_test:
+
+services:
+  apiserver:
+    image: docker.io/wuttinanhi/car-parking-reservation-api:latest
+    build:
+      context: ${PWD}/car-parking-reservation-api
+      dockerfile: Dockerfile
+    restart: always
+    ports:
+      - 80:5000
+    # env_file:
+    #   - ${PWD}/car-parking-reservation-api/.env
+    environment:
+      # timezone settings
+      TZ: "Asia/Bangkok"
+      # app settings
+      ENV: production
+      PORT: 5000
+      ADMIN_KEY: dev
+      BCRYPT_SALT: 10
+      # app admin settings
+      ADMIN_EMAIL: admin@example.com
+      ADMIN_PASSWORD: UPDATE_ME
+      # stripe settings
+      STRIPE_PUBLIC_KEY: UPDATE_ME
+      STRIPE_SECRET_KEY: UPDATE_ME
+      STRIPE_WEBHOOK_SECRET: UPDATE_ME
+      # database settings
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USER: dev
+      MYSQL_PASSWORD: devpwd
+      MYSQL_DATABASE: appdb
+      MYSQL_ROOT_PASSWORD: rootpwd
+
+
+  adminweb2025:
+    image: docker.io/wuttinanhi/car-parking-reservation-admin-web-2025:latest
+    restart: always
+    build:
+      context: ${PWD}/admin-web-2025
+      dockerfile: Dockerfile
+      # args:
+      #   - NODE_ENV=production
+      #   - VITE_API_URL=http://localhost
+    ports:
+      - 8082:80
+    environment:
+      # timezone settings
+      TZ: "Asia/Bangkok"
+
+  mysql:
+    image: mysql:9.4.0
+    restart: always
+    env_file:
+      - ${PWD}/car-parking-reservation-api/.env
+    volumes:
+      - db_storage:/var/lib/mysql
+    ports:
+      - 3306:3306
+    environment:
+      # timezone settings
+      TZ: "Asia/Bangkok"
+
+  mysql_test:
+    image: mysql:9.4.0
+    # command: --default-authentication-plugin=mysql_native_password
+    restart: unless-stopped
+    environment:
+      # timezone settings
+      TZ: "Asia/Bangkok"
+      MYSQL_DATABASE: appdb
+      MYSQL_USER: dev
+      MYSQL_PASSWORD: devpwd
+      MYSQL_ROOT_PASSWORD: devroot
+    volumes:
+      - db_storage_test:/var/lib/mysql
+    ports:
+      - 3307:3306
+
+  phpmyadmin:
+    image: phpmyadmin
+    restart: always
+    # env_file:
+    #   - ${PWD}/car-parking-reservation-api/.env
+    ports:
+      - 8080:80
+    environment:
+      # timezone settings
+      TZ: "Asia/Bangkok"
+      PMA_HOST: mysql
+      PMA_USER: dev
+      PMA_PASSWORD: devpwd
+      PMA_DATABASE: appdb

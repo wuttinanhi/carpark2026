@@ -1,0 +1,68 @@
+{
+  "configurations": [
+    {
+      "name": "Python: Flask",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "flask",
+      "console": "internalConsole",
+      "env": {
+        "FLASK_APP": "main.py",
+        "FLASK_DEBUG": "1"
+      },
+      "args": ["run", "--no-debugger", "--no-reload"],
+      "jinja": true,
+      "justMyCode": true
+    },
+    {
+      "name": "Debug Mock",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "mock.main",
+      "console": "internalConsole",
+      "justMyCode": true
+    }
+    // {
+    //     "name": "Docker: Python - Flask",
+    //     "type": "docker",
+    //     "request": "launch",
+    //     "preLaunchTask": "docker-run: debug",
+    //     "python": {
+    //         "pathMappings": [
+    //             {
+    //                 "localRoot": "${workspaceFolder}",
+    //                 "remoteRoot": "/app"
+    //             }
+    //         ],
+    //         "projectType": "flask"
+    //     }
+    // }
+
+    // {
+    //   "name": "Python Debugger: Current File",
+    //   "type": "debugpy",
+    //   "request": "launch",
+    //   "program": "${file}",
+    //   "console": "integratedTerminal"
+    // },
+    // {
+    //   "name": "Python: Flask",
+    //   "type": "debugpy",
+    //   "request": "launch",
+    //   "module": "flask",
+    //   "console": "internalConsole",
+    //   "env": {
+    //     "FLASK_APP": "main.py",
+    //     "FLASK_DEBUG": "1"
+    //   },
+    //   "args": [
+    //     "run",
+    //     "--no-debugger",
+    //     "--no-reload"
+    //   ],
+    //   "jinja": true,
+    //   "justMyCode": true
+    // },
+
+  ]
+}

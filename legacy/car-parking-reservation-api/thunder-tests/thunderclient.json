@@ -1,0 +1,813 @@
+[
+  {
+    "_id": "8b530330-87b6-4ec2-8e3b-168b14ca4952",
+    "colId": "55d84e90-6849-46a6-b752-48f30ef9a83c",
+    "containerId": "",
+    "name": "login",
+    "url": "{{BASE_API_URL}}/auth/login",
+    "method": "POST",
+    "sortNum": 21250,
+    "created": "2022-09-19T03:39:38.779Z",
+    "modified": "2022-10-19T03:43:55.653Z",
+    "headers": [],
+    "params": [],
+    "body": {
+      "type": "json",
+      "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"@Test12345\"\n}",
+      "form": []
+    },
+    "tests": []
+  },
+  {
+    "_id": "e7480ac6-60cf-49da-a4a5-10a0c4877668",
+    "colId": "55d84e90-6849-46a6-b752-48f30ef9a83c",
+    "containerId": "",
+    "name": "register",
+    "url": "{{BASE_API_URL}}/auth/register",
+    "method": "POST",
+    "sortNum": 20000,
+    "created": "2022-09-19T03:43:42.770Z",
+    "modified": "2022-10-02T03:26:36.587Z",
+    "headers": [],
+    "params": [],
+    "body": {
+      "type": "json",
+      "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"test-password\",\n  \"username\": \"test\",\n  \"firstname\": \"test-firstname\",\n  \"lastname\": \"test-lastname\",\n  \"phone_number\": \"0000000000\"\n}",
+      "form": []
+    },
+    "tests": []
+  },
+  {
+    "_id": "cffa7e72-fc55-4ce3-983a-ad17cf3fc5c1",
+    "colId": "e858eb49-2d8b-4bc5-bc1e-5eb5dcef9be0",
+    "containerId": "",
+    "name": "add",
+    "url": "{{BASE_API_URL}}/car/add",
+    "method": "POST",
+    "sortNum": 10000,
+    "created": "2022-09-19T12:49:30.945Z",
+    "modified": "2022-09-19T12:51:14.936Z",
+    "headers": [],
+    "params": [],
+    "body": {
+      "type": "json",
+      "raw": "{\n  \"car_license_plate\": \"A33333\",\n  \"car_type\": \"Falcon9\"\n}\n",
+      "form": []
+    },
+    "tests": []
+  },
+  {
+    "_id": "19ac555e-559e-4408-b444-3290ed496ad4",
+    "colId": "e858eb49-2d8b-4bc5-bc1e-5eb5dcef9be0",
+    "containerId": "",
+    "name": "remove",
+    "url": "{{BASE_API_URL}}/car/remove",
+    "method": "DELETE",
+    "sortNum": 20000,
+    "created": "2022-09-19T13:00:30.444Z",
+    "modified": "2022-10-03T23:36:17.505Z",
+    "headers": [],
+    "params": [],
+    "body": {
+      "type": "json",
+      "raw": "{\n  \"car_id\": 2\n}\n",
+      "form": []
+    },
+    "tests": []
+  },
+  {
+    "_id": "d2786c92-e0c7-4379-9a97-8def31853311",
+    "colId": "e858eb49-2d8b-4bc5-bc1e-5eb5dcef9be0",
+    "containerId": "",
+    "name": "my_car",
+    "url": "{{BASE_API_URL}}/car/my_car",
+    "method": "GET",
+    "sortNum": 30000,
+    "created": "2022-09-20T17:47:47.919Z",
+    "modified": "2022-09-20T17:48:17.596Z",
+    "headers": [],
+    "params": [],
+    "tests": []
+  },
+  {
+    "_id": "2edc1077-7412-4d2f-8b0c-ab49f19caad0",
+    "colId": "912c87d0-1a78-47ba-8947-574d0f04b38f",
+    "containerId": "",
+    "name": "add",
+    "url": "{{BASE_API_URL}}/parking_lot/admin/add",
+    "method": "POST",
+    "sortNum": 6250,
+    "created": "2022-09-20T19:16:56.660Z",
+    "modified": "2022-10-23T10:14:07.538Z",
+    "headers": [],
+    "params": [],
+    "body": {
+      "type": "json",
+      "raw": "{\n  \"location\": \"Floor 1, Sector A\",\n  \"open_status\": true\n}\n",
+      "form": []
+    },
+    "tests": []
+  },
+  {
+    "_id": "6c914bd9-df7b-4a9e-b578-42e0b7fb9fb2",
+    "colId": "912c87d0-1a78-47ba-8947-574d0f04b38f",
+    "containerId": "",
+    "name": "remove",
+    "url": "{{BASE_API_URL}}/parking_lot/admin/remove",
+    "method": "DELETE",
+    "sortNum": 7500,
+    "created": "2022-09-20T19:16:56.661Z",
+    "modified": "2022-10-23T10:14:01.276Z",
+    "headers": [],
+    "params": [],
+    "body": {
+      "type": "json",
+      "raw": "{\n  \"parking_lot_id\": 1\n}\n",
+      "form": []
+    },
+    "tests": []
+  },
+  {
+    "_id": "16044cf0-b4c1-4304-be64-48ae4b5b8e26",
+    "colId": "912c87d0-1a78-47ba-8947-574d0f04b38f",
+    "containerId": "",
+    "name": "available",
+    "url": "{{BASE_API_URL}}/parking_lot/available",
+    "method": "GET",
+    "sortNum": 30000,
+    "created": "2022-09-20T19:16:56.662Z",
+    "modified": "2022-09-22T17:48:04.599Z",
+    "headers": [],
+    "params": [],
+    "tests": []
+  },
+  {
+    "_id": "1f7bd7e6-a7d0-44ee-ba5f-4a6eb6c67fc6",
+    "colId": "012cf620-077a-4198-96bf-73ff5651e37d",
+    "containerId": "",
+    "name": "create",
+    "url": "{{BASE_API_URL}}/reservation/create",
+    "method": "POST",
+    "sortNum": 10000,
+    "created": "2022-09-22T17:32:40.902Z",
+    "modified": "2022-09-22T17:33:23.836Z",
+    "headers": [],
+    "params": [],
+    "body": {
+      "type": "json",
+      "raw": "{\n  \"car_id\": 1,\n  \"parking_lot_id\": 1\n}\n",
+      "form": []
+    },
+    "tests": []
+  },
+  {
+    "_id": "d3b2acc6-0f3f-407e-80ff-c1713655ac17",
+    "colId": "012cf620-077a-4198-96bf-73ff5651e37d",
+    "containerId": "",
+    "name": "end",
+    "url": "{{BASE_API_URL}}/reservation/end",
+    "method": "DELETE",
+    "sortNum": 20000,
+    "created": "2022-09-22T17:32:40.903Z",
+    "modified": "2022-10-23T10:17:23.780Z",
+    "headers": [],
+    "params": [],
+    "body": {
+      "type": "json",
+      "raw": "{\n  \"reservation_id\": 10\n}\n",
+      "form": []
+    },
+    "tests": []
+  },
+  {
+    "_id": "3abb282d-365e-4a5c-bcb3-2d2f3cb4d005",
+    "colId": "012cf620-077a-4198-96bf-73ff5651e37d",
+    "containerId": "",
+    "name": "user_reservation",
+    "url": "{{BASE_API_URL}}/reservation/user_reservation?order_by=id&page=1&limit=10&sort=1",
+    "method": "GET",
+    "sortNum": 30000,
+    "created": "2022-09-22T17:32:40.905Z",
+    "modified": "2022-10-23T10:17:15.108Z",
+    "headers": [],
+    "params": [
+      {
+        "name": "order_by",
+        "value": "id",
+        "isPath": false
+      },
+      {
+        "name": "page",
+        "value": "1",
+        "isPath": false
+      },
+      {
+        "name": "limit",
+        "value": "10",
+        "isPath": false
+      },
+      {
+        "name": "sort",
+        "value": "1",
+        "isPath": false
+      },
+      {
+        "name": "search",
+        "value": "12",
+        "isDisabled": true,
+        "isPath": false
+      }
+    ],
+    "tests": []
+  },
+  {
+    "_id": "f2428533-565e-4672-891b-d49cb42d66d4",
+    "colId": "f90ee781-3c54-402d-91c9-a42b2294ec99",
+    "containerId": "",
+    "name": "set",
+    "url": "{{BASE_API_URL}}/settings/set",
+    "method": "POST",
+    "sortNum": 10000,
+    "created": "2022-09-23T13:08:25.887Z",
+    "modified": "2022-09-23T13:12:13.848Z",
+    "headers": [],
+    "params": [],
+    "body": {
+      "type": "json",
+      "raw": "{\n  \"charge_within_hour\": 1,\n  \"charge_more_than_a_hour\": 2.00,\n  \"charge_more_than_a_day\": 3.14\n}\n",
+      "form": []
+    },
+    "tests": []
+  },
+  {
+    "_id": "3d3f5fd0-3afb-4b24-82bf-063ca2b77c25",
+    "colId": "f90ee781-3c54-402d-91c9-a42b2294ec99",
+    "containerId": "",
+    "name": "get",
+    "url": "{{BASE_API_URL}}/settings/get",
+    "method": "GET",
+    "sortNum": 15000,
+    "created": "2022-09-23T13:11:42.519Z",
+    "modified": "2022-09-23T13:11:57.330Z",
+    "headers": [],
+    "params": [],
+    "tests": []
+  },
+  {
+    "_id": "ea8d60ea-e825-402b-ab7e-c8184188a17b",
+    "colId": "e9e3d3d8-d79c-43e7-b6ea-dbb24aa38d46",
+    "containerId": "",
+    "name": "pay",
+    "url": "{{BASE_API_URL}}/payment/pay",
+    "method": "POST",
+    "sortNum": 10000,
+    "created": "2022-09-24T22:50:51.699Z",
+    "modified": "2022-09-25T19:15:51.355Z",
+    "headers": [],
+    "params": [],
+    "body": {
+      "type": "json",
+      "raw": "{\n  \"invoice_id\": 3\n}\n",
+      "form": []
+    },
+    "tests": []
+  },
+  {
+    "_id": "06a50f2e-eeee-4419-99b7-11feb2eaf8c2",
+    "colId": "e9e3d3d8-d79c-43e7-b6ea-dbb24aa38d46",
+    "containerId": "",
+    "name": "my_invoice",
+    "url": "{{BASE_API_URL}}/payment/my_invoice?page=1&limit=10&sort=0&order_by=id&search=Mon, 03 Oct 2022 03:23:06 GMT",
+    "method": "GET",
+    "sortNum": 30000,
+    "created": "2022-09-24T22:50:51.701Z",
+    "modified": "2022-10-03T23:47:48.241Z",
+    "headers": [],
+    "params": [
+      {
+        "name": "page",
+        "value": "1",
+        "isPath": false
+      },
+      {
+        "name": "limit",
+        "value": "10",
+        "isPath": false
+      },
+      {
+        "name": "sort",
+        "value": "0",
+        "isPath": false
+      },
+      {
+        "name": "order_by",
+        "value": "id",
+        "isPath": false
+      },
+      {
+        "name": "search",
+        "value": "Mon, 03 Oct 2022 03:23:06 GMT",
+        "isPath": false
+      }
+    ],
+    "tests": []
+  },
+  {
+    "_id": "26a2d09e-9cb1-43e2-a13b-a7aa845064e2",
+    "colId": "55d84e90-6849-46a6-b752-48f30ef9a83c",
+    "containerId": "",
+    "name": "login annie",
+    "url": "{{BASE_API_URL}}/auth/login",
+    "method": "POST",
+    "sortNum": 22500,
+    "created": "2022-10-01T14:54:35.260Z",
+    "modified": "2022-10-22T11:50:04.670Z",
+    "headers": [],
+    "params": [],
+    "body": {
+      "type": "json",
+      "raw": "{\n  \"email\": \"annie@example.com\",\n  \"password\": \"annie-password\"\n}",
+      "form": []
+    },
+    "tests": []
+  },
+  {
+    "_id": "40cc4329-abd3-4c4c-befc-24000a710506",
+    "colId": "55d84e90-6849-46a6-b752-48f30ef9a83c",
+    "containerId": "",
+    "name": "login bobbie",
+    "url": "{{BASE_API_URL}}/auth/login",
+    "method": "POST",
+    "sortNum": 25000,
+    "created": "2022-10-01T16:21:36.228Z",
+    "modified": "2022-10-02T03:41:36.587Z",
+    "headers": [],
+    "params": [],
+    "body": {
+      "type": "json",
+      "raw": "{\n  \"email\": \"bobbie@example.com\",\n  \"password\": \"bobbie-password\"\n}",
+      "form": []
+    },
+    "tests": []
+  },
+  {
+    "_id": "b29c62c0-a85f-4a53-83f5-7f1a56ae3123",
+    "colId": "5e14eaaa-71e3-4e6e-9d43-b268e6ae88bb",
+    "containerId": "",
+    "name": "list",
+    "url": "{{BASE_API_URL}}/chat/list?order_by=id&page=1&limit=100&sort=0",
+    "method": "GET",
+    "sortNum": 10000,
+    "created": "2022-10-02T03:40:34.516Z",
+    "modified": "2022-10-03T03:07:01.956Z",
+    "headers": [],
+    "params": [
+      {
+        "name": "order_by",
+        "value": "id",
+        "isPath": false
+      },
+      {
+        "name": "page",
+        "value": "1",
+        "isPath": false
+      },
+      {
+        "name": "limit",
+        "value": "100",
+        "isPath": false
+      },
+      {
+        "name": "sort",
+        "value": "0",
+        "isPath": false
+      }
+    ],
+    "body": {
+      "type": "json",
+      "raw": "{\n  \"invoice_id\": 3\n}\n",
+      "form": []
+    },
+    "tests": []
+  },
+  {
+    "_id": "56675858-7b57-4d9f-b042-c64d3be912d0",
+    "colId": "55d84e90-6849-46a6-b752-48f30ef9a83c",
+    "containerId": "",
+    "name": "login charlie",
+    "url": "{{BASE_API_URL}}/auth/login",
+    "method": "POST",
+    "sortNum": 30000,
+    "created": "2022-10-02T03:41:30.119Z",
+    "modified": "2022-10-02T03:41:50.345Z",
+    "headers": [],
+    "params": [],
+    "body": {
+      "type": "json",
+      "raw": "{\n  \"email\": \"charlie@example.com\",\n  \"password\": \"charlie-password\"\n}",
+      "form": []
+    },
+    "tests": []
+  },
+  {
+    "_id": "5fb35500-43ba-44dc-a239-380d9d901c51",
+    "colId": "26cc8262-6cb6-4041-9252-c478c78dcd80",
+    "containerId": "",
+    "name": "user",
+    "url": "{{BASE_API_URL}}/user/me",
+    "method": "GET",
+    "sortNum": 15000,
+    "created": "2022-10-03T22:16:56.381Z",
+    "modified": "2022-10-03T22:17:57.952Z",
+    "headers": [],
+    "params": [],
+    "tests": []
+  },
+  {
+    "_id": "774633f1-b345-45c9-b04b-98f281e5dd30",
+    "colId": "26cc8262-6cb6-4041-9252-c478c78dcd80",
+    "containerId": "",
+    "name": "admin/search",
+    "url": "{{BASE_API_URL}}/user/admin/search?page=1&limit=10&sort=0&order_by=id",
+    "method": "GET",
+    "sortNum": 7500,
+    "created": "2022-10-03T22:19:46.089Z",
+    "modified": "2022-10-19T07:44:13.437Z",
+    "headers": [],
+    "params": [
+      {
+        "name": "page",
+        "value": "1",
+        "isPath": false
+      },
+      {
+        "name": "limit",
+        "value": "10",
+        "isPath": false
+      },
+      {
+        "name": "sort",
+        "value": "0",
+        "isPath": false
+      },
+      {
+        "name": "order_by",
+        "value": "id",
+        "isPath": false
+      },
+      {
+        "name": "search",
+        "value": "3333333",
+        "isDisabled": true,
+        "isPath": false
+      }
+    ],
+    "tests": []
+  },
+  {
+    "_id": "96188873-c370-4db1-b68b-4e2ffd3d6ce6",
+    "colId": "26cc8262-6cb6-4041-9252-c478c78dcd80",
+    "containerId": "",
+    "name": "update user",
+    "url": "{{BASE_API_URL}}/user/update",
+    "method": "PATCH",
+    "sortNum": 26250,
+    "created": "2022-10-03T23:20:11.308Z",
+    "modified": "2022-10-03T23:22:23.441Z",
+    "headers": [],
+    "params": [],
+    "body": {
+      "type": "json",
+      "raw": "{\n  \"firstname\": \"annie-firstname-UPDATE\",\n  \"lastname\": \"annie-lastname-UPDATE\",\n  \"phone_number\": \"9999999999\",\n  \"citizen_id\": \"9999999999999\"\n}\n",
+      "form": []
+    },
+    "tests": []
+  },
+  {
+    "_id": "2063ff6e-1288-4f93-a91f-a67a63acba90",
+    "colId": "e858eb49-2d8b-4bc5-bc1e-5eb5dcef9be0",
+    "containerId": "",
+    "name": "update",
+    "url": "{{BASE_API_URL}}/car/update",
+    "method": "PATCH",
+    "sortNum": 15000,
+    "created": "2022-10-03T23:30:39.232Z",
+    "modified": "2022-10-03T23:36:51.721Z",
+    "headers": [],
+    "params": [],
+    "body": {
+      "type": "json",
+      "raw": "{\n  \"car_id\": 3,\n  \"car_license_plate\": \"A33333-UP\",\n  \"car_type\": \"Falcon9-UP\"\n}\n",
+      "form": []
+    },
+    "tests": []
+  },
+  {
+    "_id": "fd6f3b31-b408-4449-9379-90ce6c4a4927",
+    "colId": "912c87d0-1a78-47ba-8947-574d0f04b38f",
+    "containerId": "",
+    "name": "update",
+    "url": "{{BASE_API_URL}}/parking_lot/admin/update",
+    "method": "PATCH",
+    "sortNum": 15000,
+    "created": "2022-10-03T23:43:05.101Z",
+    "modified": "2022-10-23T10:14:10.655Z",
+    "headers": [],
+    "params": [],
+    "body": {
+      "type": "json",
+      "raw": "{\n  \"parking_lot_id\": 1,\n  \"location\": \"Floor 1, Sector A Update\",\n  \"open_status\": true\n}\n",
+      "form": []
+    },
+    "tests": []
+  },
+  {
+    "_id": "999bb343-4d98-4a4a-9e6b-55e0d9f3b6f0",
+    "colId": "e858eb49-2d8b-4bc5-bc1e-5eb5dcef9be0",
+    "containerId": "",
+    "name": "search",
+    "url": "{{BASE_API_URL}}/car/search",
+    "method": "GET",
+    "sortNum": 40000,
+    "created": "2022-10-03T23:54:54.040Z",
+    "modified": "2022-10-03T23:56:43.725Z",
+    "headers": [],
+    "params": [],
+    "body": {
+      "type": "json",
+      "raw": "{\n  \"car_license_plate\": \"A11111\"\n}",
+      "form": []
+    },
+    "tests": []
+  },
+  {
+    "_id": "ec98922c-73e9-4ede-b6c8-effb960a57a0",
+    "colId": "e9e3d3d8-d79c-43e7-b6ea-dbb24aa38d46",
+    "containerId": "",
+    "name": "admin/invoice",
+    "url": "{{BASE_API_URL}}/payment/admin/list?page=1&limit=10&sort=0&order_by=invoice_id",
+    "method": "GET",
+    "sortNum": 5000,
+    "created": "2022-10-11T06:49:53.245Z",
+    "modified": "2022-10-22T12:02:33.735Z",
+    "headers": [],
+    "params": [
+      {
+        "name": "page",
+        "value": "1",
+        "isPath": false
+      },
+      {
+        "name": "limit",
+        "value": "10",
+        "isPath": false
+      },
+      {
+        "name": "sort",
+        "value": "0",
+        "isPath": false
+      },
+      {
+        "name": "order_by",
+        "value": "invoice_id",
+        "isPath": false
+      },
+      {
+        "name": "search",
+        "value": "2022-10-03",
+        "isDisabled": true,
+        "isPath": false
+      }
+    ],
+    "tests": []
+  },
+  {
+    "_id": "fcb347c3-77ec-40ee-b2ba-9564a43e6ea3",
+    "colId": "912c87d0-1a78-47ba-8947-574d0f04b38f",
+    "containerId": "",
+    "name": "admin available",
+    "url": "{{BASE_API_URL}}/parking_lot/admin/available",
+    "method": "GET",
+    "sortNum": 5000,
+    "created": "2022-10-12T08:21:21.927Z",
+    "modified": "2022-10-19T05:37:47.527Z",
+    "headers": [],
+    "params": [],
+    "tests": []
+  },
+  {
+    "_id": "d0cc35f2-2069-4f28-9e97-4d55e6464dd5",
+    "colId": "012cf620-077a-4198-96bf-73ff5651e37d",
+    "containerId": "",
+    "name": "admin/end",
+    "url": "{{BASE_API_URL}}/reservation/admin/end",
+    "method": "DELETE",
+    "sortNum": 7500,
+    "created": "2022-10-19T03:14:02.620Z",
+    "modified": "2022-10-19T03:40:20.089Z",
+    "headers": [],
+    "params": [],
+    "body": {
+      "type": "json",
+      "raw": "{\n  \"reservation_id\": 10,\n  \"create_invoice\": false\n}\n",
+      "form": []
+    },
+    "tests": []
+  },
+  {
+    "_id": "85a56344-0fee-4768-8127-bdb84b398c28",
+    "colId": "012cf620-077a-4198-96bf-73ff5651e37d",
+    "containerId": "",
+    "name": "admin/list",
+    "url": "{{BASE_API_URL}}/reservation/admin/list?order_by=id&page=1&limit=100&sort=1",
+    "method": "GET",
+    "sortNum": 5000,
+    "created": "2022-10-19T03:29:01.770Z",
+    "modified": "2022-10-23T10:23:11.171Z",
+    "headers": [],
+    "params": [
+      {
+        "name": "order_by",
+        "value": "id",
+        "isPath": false
+      },
+      {
+        "name": "page",
+        "value": "1",
+        "isPath": false
+      },
+      {
+        "name": "limit",
+        "value": "100",
+        "isPath": false
+      },
+      {
+        "name": "sort",
+        "value": "1",
+        "isPath": false
+      },
+      {
+        "name": "search",
+        "value": "annie",
+        "isDisabled": true,
+        "isPath": false
+      }
+    ],
+    "tests": []
+  },
+  {
+    "_id": "4f200ef5-d839-49c3-b47b-4045d6d1e577",
+    "colId": "e858eb49-2d8b-4bc5-bc1e-5eb5dcef9be0",
+    "containerId": "",
+    "name": "admin/list",
+    "url": "{{BASE_API_URL}}/car/admin/list?order_by=id&page=1&limit=10&sort=1",
+    "method": "GET",
+    "sortNum": 5000,
+    "created": "2022-10-19T07:31:10.650Z",
+    "modified": "2022-10-22T11:56:26.094Z",
+    "headers": [],
+    "params": [
+      {
+        "name": "order_by",
+        "value": "id",
+        "isPath": false
+      },
+      {
+        "name": "page",
+        "value": "1",
+        "isPath": false
+      },
+      {
+        "name": "limit",
+        "value": "10",
+        "isPath": false
+      },
+      {
+        "name": "sort",
+        "value": "1",
+        "isPath": false
+      },
+      {
+        "name": "search",
+        "value": "ar",
+        "isDisabled": true,
+        "isPath": false
+      }
+    ],
+    "tests": []
+  },
+  {
+    "_id": "ed695933-0f11-4e69-a61f-c16949bdd0aa",
+    "colId": "26cc8262-6cb6-4041-9252-c478c78dcd80",
+    "containerId": "",
+    "name": "admin/update",
+    "url": "{{BASE_API_URL}}/user/admin/update",
+    "method": "PATCH",
+    "sortNum": 36250,
+    "created": "2022-10-19T07:43:12.929Z",
+    "modified": "2022-10-19T07:44:44.106Z",
+    "headers": [],
+    "params": [],
+    "body": {
+      "type": "json",
+      "raw": "{\n  \"user_id\": 4,\n  \"firstname\": \"firstname-UPDATE\",\n  \"lastname\": \"lastname-UPDATE\",\n  \"phone_number\": \"9999999999\",\n  \"citizen_id\": \"9999999999999\"\n}\n",
+      "form": []
+    },
+    "tests": []
+  },
+  {
+    "_id": "38f09f2d-5c23-4e06-a1bc-d8a769e248c1",
+    "colId": "e9e3d3d8-d79c-43e7-b6ea-dbb24aa38d46",
+    "containerId": "",
+    "name": "admin/update",
+    "url": "{{BASE_API_URL}}/payment/admin/update",
+    "method": "PATCH",
+    "sortNum": 7500,
+    "created": "2022-10-19T07:59:41.812Z",
+    "modified": "2022-10-19T08:03:59.293Z",
+    "headers": [],
+    "params": [],
+    "body": {
+      "type": "json",
+      "raw": "{\n  \"invoice_id\": 1,\n  \"charge_amount\": 99,\n  \"status\": \"PAID\",\n  \"description\": \"update-description\"\n}",
+      "form": []
+    },
+    "tests": []
+  },
+  {
+    "_id": "217a3951-af42-430d-a2ae-8eab62eb46c6",
+    "colId": "55d84e90-6849-46a6-b752-48f30ef9a83c",
+    "containerId": "",
+    "name": "changepassword",
+    "url": "{{BASE_API_URL}}/auth/changepassword",
+    "method": "PATCH",
+    "sortNum": 10000,
+    "created": "2022-10-22T11:47:51.829Z",
+    "modified": "2022-10-22T11:49:59.653Z",
+    "headers": [],
+    "params": [],
+    "body": {
+      "type": "json",
+      "raw": "{\n  \"password\": \"annie-password\",\n  \"new_password\": \"annie-password\"\n}\n",
+      "form": []
+    },
+    "tests": []
+  },
+  {
+    "_id": "7e96d1fe-0310-4675-a071-5e8ffc38a65b",
+    "colId": "55d84e90-6849-46a6-b752-48f30ef9a83c",
+    "containerId": "",
+    "name": "admin/changepassword",
+    "url": "{{BASE_API_URL}}/auth/admin/changepassword",
+    "method": "PATCH",
+    "sortNum": 5000,
+    "created": "2022-10-22T11:53:14.849Z",
+    "modified": "2022-10-22T11:55:04.408Z",
+    "headers": [],
+    "params": [],
+    "body": {
+      "type": "json",
+      "raw": "{\n  \"user_id\": 2,\n  \"password\": \"annie-password\",\n  \"new_password\": \"annie-password-new\"\n}\n",
+      "form": []
+    },
+    "tests": []
+  },
+  {
+    "_id": "76616e54-1c52-4c0b-bb41-8fca8db8ba23",
+    "colId": "55d84e90-6849-46a6-b752-48f30ef9a83c",
+    "containerId": "",
+    "name": "login annie (with new password)",
+    "url": "{{BASE_API_URL}}/auth/login",
+    "method": "POST",
+    "sortNum": 23750,
+    "created": "2022-10-22T11:55:10.172Z",
+    "modified": "2022-10-22T11:55:22.028Z",
+    "headers": [],
+    "params": [],
+    "body": {
+      "type": "json",
+      "raw": "{\n  \"email\": \"annie@example.com\",\n  \"password\": \"annie-password-new\"\n}",
+      "form": []
+    },
+    "tests": []
+  },
+  {
+    "_id": "13d1c14c-7502-4200-9299-9987b434cc33",
+    "colId": "55d84e90-6849-46a6-b752-48f30ef9a83c",
+    "containerId": "",
+    "name": "login (invalid)",
+    "url": "{{BASE_API_URL}}/auth/login",
+    "method": "POST",
+    "sortNum": 40000,
+    "created": "2022-10-24T20:33:23.941Z",
+    "modified": "2022-10-24T20:33:45.643Z",
+    "headers": [],
+    "params": [],
+    "body": {
+      "type": "json",
+      "raw": "{\n  \"email\": \"annie@\",\n  \"password\": \"annie-password\"\n}",
+      "form": []
+    },
+    "tests": []
+  }
+]
