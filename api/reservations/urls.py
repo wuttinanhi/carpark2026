@@ -3,6 +3,7 @@
 from django.urls import path
 
 from reservations.views import (
+    AdminReservationDetailView,
     AdminReservationEndView,
     AdminReservationListView,
     ReservationEndView,
@@ -24,6 +25,11 @@ urlpatterns = [
         "admin/reservations/",
         AdminReservationListView.as_view(),
         name="admin-reservation-list",
+    ),
+    path(
+        "admin/reservations/<int:reservation_id>/",
+        AdminReservationDetailView.as_view(),
+        name="admin-reservation-detail",
     ),
     path(
         "admin/reservations/<int:reservation_id>/end/",

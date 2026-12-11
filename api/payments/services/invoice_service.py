@@ -58,3 +58,8 @@ def admin_update_invoice(invoice: Invoice, validated_data: dict[str, Any]) -> In
         invoice.save(update_fields=updated_fields)
 
     return invoice
+
+
+def admin_delete_invoice(invoice: Invoice) -> None:
+    """Delete an invoice record."""
+    invoice.delete()

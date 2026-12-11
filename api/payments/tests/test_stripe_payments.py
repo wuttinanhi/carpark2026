@@ -126,12 +126,36 @@ def test_pay_invoice_creates_payment_intent_and_persists_id(
     assert call_kwargs["api_key"] == "sk_test_mock_secret"
     assert call_kwargs["amount"] == 2550
     assert call_kwargs["currency"] == "thb"
-    assert call_kwargs["payment_method_types"] == ["card"]
+    assert call_kwargs["automatic_payment_methods"] == {"enabled": True}
+    assert "payment_method_types" not in call_kwargs
     assert call_kwargs["metadata"]["invoice_id"] == str(invoice.id)
     assert call_kwargs["metadata"]["invoice_uuid"] == str(invoice.invoice_uuid)
 
     invoice.refresh_from_db()
     assert invoice.stripe_payment_intent_id == "pi_test_12345"
+
+
+@override_settings(STRIPE_SECRET_KEY="sk_test_mock_secret")
+def test_pay_invoice_returns_400_json_on_stripe_error(
+    driver_client: APIClient,
+    driver_user: User,
+    driver_car: Car,
+    sample_lot: ParkingLot,
+) -> None:
+    """Stripe API errors during PaymentIntent creation return clean HTTP 400 JSON."""
+    invoice = _make_invoice(
+        driver_user,
+        driver_car,
+        sample_lot,
+        charge_amount=Decimal("25.50"),
+    )
+    with patch(
+        "payments.services.stripe_service.stripe.PaymentIntent.create",
+        side_effect=stripe.error.InvalidRequestError("Stripe rejected params", param=None),
+    ):
+        response = driver_client.post(f"/api/v1/payments/invoices/{invoice.id}/pay/")
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert "Stripe rejected params" in str(response.json())
 
 
 def test_pay_invoice_validation_ownership_and_status_guards(

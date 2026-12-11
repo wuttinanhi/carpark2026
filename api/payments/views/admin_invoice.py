@@ -13,7 +13,9 @@ from payments.serializers import (
     InvoiceWithUserSerializer,
 )
 from payments.services import (
+    admin_delete_invoice,
     admin_update_invoice,
+    create_checkout_session_url,
     get_invoice_by_id_or_404,
     list_all_invoices,
 )
@@ -67,7 +69,7 @@ class AdminInvoiceListView(APIView):
 
 
 class AdminInvoiceUpdateView(APIView):
-    """Admin endpoint to update invoice charge amount, status, or description."""
+    """Admin endpoint to update or delete an invoice."""
 
     permission_classes = [IsAdminRole]
 
@@ -81,3 +83,25 @@ class AdminInvoiceUpdateView(APIView):
             InvoiceSerializer(updated_invoice).data,
             status=status.HTTP_200_OK,
         )
+
+    def delete(self, request: Request, invoice_id: int) -> Response:
+        """Delete the target invoice."""
+        invoice = get_invoice_by_id_or_404(invoice_id)
+        admin_delete_invoice(invoice)
+        return Response({"message": "Invoice deleted."}, status=status.HTTP_200_OK)
+
+
+class AdminInvoicePaymentLinkView(APIView):
+    """Admin endpoint to create a Stripe hosted Checkout payment link for an unpaid invoice."""
+
+    permission_classes = [IsAdminRole]
+
+    def post(self, request: Request, invoice_id: int) -> Response:
+        """Return a Stripe Checkout URL for paying the target unpaid invoice."""
+        invoice = get_invoice_by_id_or_404(invoice_id)
+        raw_return_url = request.data.get("return_url") if isinstance(request.data, dict) else None
+        checkout_url = create_checkout_session_url(
+            invoice,
+            return_url=raw_return_url if isinstance(raw_return_url, str) else None,
+        )
+        return Response({"url": checkout_url}, status=status.HTTP_200_OK)

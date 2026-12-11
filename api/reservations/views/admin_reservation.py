@@ -70,3 +70,15 @@ class AdminReservationEndView(APIView):
             },
             status=status.HTTP_200_OK,
         )
+
+
+class AdminReservationDetailView(APIView):
+    """Admin endpoint to delete a reservation by ID."""
+
+    permission_classes = [IsAdminRole]
+
+    def delete(self, request: Request, reservation_id: int) -> Response:
+        """Delete the target reservation record."""
+        reservation = ReservationService.get_reservation_by_id_or_404(reservation_id)
+        ReservationService.delete_reservation(reservation)
+        return Response({"message": "Reservation deleted."}, status=status.HTTP_200_OK)

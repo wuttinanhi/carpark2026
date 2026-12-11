@@ -109,3 +109,8 @@ class ReservationService:
 
         invoice = create_invoice_for_reservation(locked_reservation)
         return locked_reservation, invoice
+
+    @staticmethod
+    def delete_reservation(reservation: Reservation) -> None:
+        """Delete a reservation record."""
+        reservation.delete()

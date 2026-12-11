@@ -2,13 +2,17 @@
 
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
+from unittest.mock import patch
 
+import stripe
 from django.core.management import call_command
+from django.test import override_settings
 from rest_framework import status
 from rest_framework.test import APIClient
 
 from accounts.models import User
 from cars.models import Car
+from chat.models import ChatHead, ChatMessage
 from parking_lots.models import ParkingLot
 from payments.enums import InvoiceStatus
 from payments.models import Invoice
@@ -179,8 +183,10 @@ def test_seed_mock_data_is_idempotent(db) -> None:
         ParkingLot.objects.count(),
         Reservation.objects.count(),
         Invoice.objects.count(),
+        ChatMessage.objects.count(),
+        ChatHead.objects.count(),
     )
-    assert first_counts == (4, 3, 8, 4, 3)
+    assert first_counts == (4, 3, 8, 4, 3, 6, 6)
 
     call_command("seed_mock_data")
     second_counts = (
@@ -189,5 +195,116 @@ def test_seed_mock_data_is_idempotent(db) -> None:
         ParkingLot.objects.count(),
         Reservation.objects.count(),
         Invoice.objects.count(),
+        ChatMessage.objects.count(),
+        ChatHead.objects.count(),
     )
     assert second_counts == first_counts
+
+
+def test_admin_invoice_delete(
+    driver_client: APIClient,
+    admin_client: APIClient,
+    driver_user: User,
+    driver_car: Car,
+    sample_lot: ParkingLot,
+) -> None:
+    """Admin can delete invoices by ID; non-admins are forbidden."""
+    invoice = _create_invoice_for_user(driver_user, driver_car, sample_lot)
+
+    forbidden = driver_client.delete(f"/api/v1/admin/payments/invoices/{invoice.id}/")
+    assert forbidden.status_code == status.HTTP_403_FORBIDDEN
+
+    missing = admin_client.delete("/api/v1/admin/payments/invoices/999999/")
+    assert missing.status_code == status.HTTP_404_NOT_FOUND
+
+    deleted = admin_client.delete(f"/api/v1/admin/payments/invoices/{invoice.id}/")
+    assert deleted.status_code == status.HTTP_200_OK
+    assert not Invoice.objects.filter(pk=invoice.id).exists()
+
+
+@override_settings(
+    STRIPE_SECRET_KEY="sk_test_real_key_for_unit_test",
+    STRIPE_WEBHOOK_SECRET="whsec_unit_test",
+)
+def test_admin_invoice_payment_link_and_checkout_webhook(
+    driver_client: APIClient,
+    admin_client: APIClient,
+    driver_user: User,
+    driver_car: Car,
+    sample_lot: ParkingLot,
+) -> None:
+    """Admin payment-link endpoint creates a Stripe Checkout URL and webhook settles it."""
+    unpaid = _create_invoice_for_user(
+        driver_user,
+        driver_car,
+        sample_lot,
+        charge_amount=Decimal("50.00"),
+        invoice_status=InvoiceStatus.UNPAID,
+        description="Parking fee",
+    )
+    paid = _create_invoice_for_user(
+        driver_user,
+        driver_car,
+        sample_lot,
+        charge_amount=Decimal("50.00"),
+        invoice_status=InvoiceStatus.PAID,
+    )
+
+    forbidden = driver_client.post(
+        f"/api/v1/admin/payments/invoices/{unpaid.id}/payment-link/",
+        format="json",
+    )
+    assert forbidden.status_code == status.HTTP_403_FORBIDDEN
+
+    paid_conflict = admin_client.post(
+        f"/api/v1/admin/payments/invoices/{paid.id}/payment-link/",
+        format="json",
+    )
+    assert paid_conflict.status_code == status.HTTP_409_CONFLICT
+
+    session_obj = stripe.StripeObject.construct_from(
+        {"id": "cs_test_123", "url": "https://checkout.stripe.com/c/pay/cs_test_123"},
+        key="sk_test_real_key_for_unit_test",
+    )
+    with patch(
+        "payments.services.stripe_service.stripe.checkout.Session.create",
+        return_value=session_obj,
+    ) as mock_create:
+        resp = admin_client.post(
+            f"/api/v1/admin/payments/invoices/{unpaid.id}/payment-link/",
+            {"return_url": "http://localhost:8082/dashboard/payments"},
+            format="json",
+        )
+    assert resp.status_code == status.HTTP_200_OK
+    assert resp.json() == {"url": "https://checkout.stripe.com/c/pay/cs_test_123"}
+    assert mock_create.call_args.kwargs["mode"] == "payment"
+    assert "payment_method_types" not in mock_create.call_args.kwargs
+    assert mock_create.call_args.kwargs["metadata"]["invoice_id"] == str(unpaid.id)
+
+    webhook_event = stripe.StripeObject.construct_from(
+        {
+            "type": "checkout.session.completed",
+            "data": {
+                "object": {
+                    "id": "cs_test_123",
+                    "payment_intent": "pi_checkout_123",
+                    "metadata": {"invoice_id": str(unpaid.id)},
+                }
+            },
+        },
+        key="sk_test_real_key_for_unit_test",
+    )
+    with patch(
+        "payments.services.stripe_service.stripe.Webhook.construct_event",
+        return_value=webhook_event,
+    ):
+        webhook_resp = admin_client.post(
+            "/api/v1/payments/stripe/webhook/",
+            data="{}",
+            content_type="application/json",
+            HTTP_STRIPE_SIGNATURE="sig_test",
+        )
+    assert webhook_resp.status_code == status.HTTP_200_OK
+    unpaid.refresh_from_db()
+    assert unpaid.status == InvoiceStatus.PAID
+    assert unpaid.stripe_payment_intent_id == "pi_checkout_123"

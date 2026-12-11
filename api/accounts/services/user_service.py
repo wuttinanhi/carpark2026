@@ -5,6 +5,7 @@ from typing import Any
 from rest_framework.exceptions import NotFound
 
 from accounts.models import User
+from core.exceptions import DomainConflictError
 
 
 def get_user_by_id_or_404(user_id: int) -> User:
@@ -29,3 +30,10 @@ def update_user_profile(user: User, validated_data: dict[str, Any]) -> User:
         user.save(update_fields=updated_fields)
 
     return user
+
+
+def delete_user(target_user: User, actor_user: User) -> None:
+    """Delete a user account, rejecting attempts by an admin to delete themselves."""
+    if target_user.pk == actor_user.pk:
+        raise DomainConflictError("You cannot delete your own account.")
+    target_user.delete()

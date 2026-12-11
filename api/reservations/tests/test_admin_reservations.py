@@ -152,3 +152,24 @@ def test_parking_lot_occupancy_and_delete_integration_with_real_reservation(
     history_resp = user_client.get("/api/v1/reservations/")
     assert history_resp.status_code == status.HTTP_200_OK
     assert history_resp.json()["data"][0]["parking_lot"] is None
+
+
+def test_admin_reservation_delete(
+    user_client: APIClient,
+    admin_client: APIClient,
+    regular_user: User,
+) -> None:
+    """Admin can delete reservations by ID; non-admins get 403."""
+    car = Car.objects.create(owner=regular_user, license_plate="DEL-101", car_type="Sedan")
+    lot = ParkingLot.objects.create(location="DEL-LOT-1", open_status=True)
+    reservation = Reservation.objects.create(user=regular_user, car=car, parking_lot=lot)
+
+    forbidden = user_client.delete(f"/api/v1/admin/reservations/{reservation.id}/")
+    assert forbidden.status_code == status.HTTP_403_FORBIDDEN
+
+    missing = admin_client.delete("/api/v1/admin/reservations/999999/")
+    assert missing.status_code == status.HTTP_404_NOT_FOUND
+
+    deleted = admin_client.delete(f"/api/v1/admin/reservations/{reservation.id}/")
+    assert deleted.status_code == status.HTTP_200_OK
+    assert not Reservation.objects.filter(pk=reservation.id).exists()

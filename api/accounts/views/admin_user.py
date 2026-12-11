@@ -7,7 +7,7 @@ from rest_framework.views import APIView
 
 from accounts.models import User
 from accounts.serializers import UserFullSerializer, UserUpdateSerializer
-from accounts.services import get_user_by_id_or_404, update_user_profile
+from accounts.services import delete_user, get_user_by_id_or_404, update_user_profile
 from core.pagination import paginate_queryset
 from core.permissions import IsAdminRole
 
@@ -52,7 +52,7 @@ class AdminUserListView(APIView):
 
 
 class AdminUserUpdateView(APIView):
-    """Admin endpoint to update a specific user's profile fields."""
+    """Admin endpoint to update or delete a specific user."""
 
     permission_classes = [IsAdminRole]
 
@@ -63,3 +63,9 @@ class AdminUserUpdateView(APIView):
         serializer.is_valid(raise_exception=True)
         updated_user = update_user_profile(target_user, serializer.validated_data)
         return Response(UserFullSerializer(updated_user).data, status=status.HTTP_200_OK)
+
+    def delete(self, request: Request, user_id: int) -> Response:
+        """Delete the target user account."""
+        target_user = get_user_by_id_or_404(user_id)
+        delete_user(target_user, request.user)
+        return Response({"message": "User deleted."}, status=status.HTTP_200_OK)

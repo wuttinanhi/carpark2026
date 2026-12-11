@@ -136,3 +136,24 @@ def test_admin_user_update(
     assert ok.status_code == status.HTTP_200_OK
     assert ok.json()["firstname"] == "AdminEdited"
     assert ok.json()["citizen_id"] == "5555555555555"
+
+
+def test_admin_user_delete_and_self_delete_guard(
+    user_client: APIClient,
+    admin_client: APIClient,
+    regular_user: User,
+    admin_user: User,
+) -> None:
+    """Admin can delete other users, cannot delete self, and non-admins get 403."""
+    forbidden = user_client.delete(f"/api/v1/admin/users/{regular_user.id}/")
+    assert forbidden.status_code == status.HTTP_403_FORBIDDEN
+
+    self_delete = admin_client.delete(f"/api/v1/admin/users/{admin_user.id}/")
+    assert self_delete.status_code == status.HTTP_409_CONFLICT
+
+    missing = admin_client.delete("/api/v1/admin/users/999999/")
+    assert missing.status_code == status.HTTP_404_NOT_FOUND
+
+    deleted = admin_client.delete(f"/api/v1/admin/users/{regular_user.id}/")
+    assert deleted.status_code == status.HTTP_200_OK
+    assert not User.objects.filter(pk=regular_user.id).exists()

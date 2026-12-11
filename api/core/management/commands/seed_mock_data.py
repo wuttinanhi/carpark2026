@@ -4,11 +4,14 @@ from datetime import timedelta
 
 from django.core.management.base import BaseCommand
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from accounts.enums import UserRole
 from accounts.models import User
 from cars.models import Car
+from chat.models import ChatMessage
+from chat.services import send_message
 from parking_lots.models import ParkingLot
 from payments.services import create_invoice_for_reservation
 from pricing.services import PricingService
@@ -54,11 +57,12 @@ DEMO_CARS = (
 )
 
 
-def _ensure_admin_user() -> None:
-    """Create the default mock admin user if no admin@example.com record exists."""
-    if User.objects.filter(email="admin@example.com").exists():
-        return
-    User.objects.create_superuser(
+def _ensure_admin_user() -> User:
+    """Create or return the default mock admin user for admin@example.com."""
+    existing = User.objects.filter(email="admin@example.com").first()
+    if existing is not None:
+        return existing
+    return User.objects.create_superuser(
         email="admin@example.com",
         password="admin-password",
         username="admin",
@@ -143,26 +147,74 @@ def _seed_reservations_and_invoices(user: User, car: Car, parking_lot: ParkingLo
     return created_count
 
 
+def _seed_chats(admin_user: User, users_by_email: dict[str, User]) -> int:
+    """Create small sample conversations between admin and demo drivers idempotently."""
+    adam = users_by_email["adam@example.com"]
+    bobbie = users_by_email["bobbie@example.com"]
+    charlie = users_by_email["charlie@example.com"]
+
+    conversations: tuple[tuple[User, User, tuple[tuple[User, User, str], ...]], ...] = (
+        (
+            adam,
+            admin_user,
+            (
+                (adam, admin_user, "Hi admin, is Building 1 Floor 1 Lot 1 open today?"),
+                (admin_user, adam, "Yes, Floor 1 Lot 1 is open and ready for your reservation."),
+            ),
+        ),
+        (
+            bobbie,
+            admin_user,
+            (
+                (bobbie, admin_user, "Hello, how can I pay my parking invoice?"),
+                (admin_user, bobbie, "Open the Invoices tab in the app and tap Pay with Stripe."),
+            ),
+        ),
+        (
+            adam,
+            charlie,
+            (
+                (adam, charlie, "Hey Charlie, I think our cars are parked next to each other."),
+                (charlie, adam, "Thanks for the heads up, I will move mine in 5 minutes."),
+            ),
+        ),
+    )
+
+    created_count = 0
+    for user_a, user_b, messages in conversations:
+        already_seeded = ChatMessage.objects.filter(
+            Q(from_user=user_a, to_user=user_b) | Q(from_user=user_b, to_user=user_a)
+        ).exists()
+        if already_seeded:
+            continue
+        for sender, recipient, body in messages:
+            send_message(sender, recipient.id, body)
+            created_count += 1
+    return created_count
+
+
 class Command(BaseCommand):
     """Seed representative development and demo records idempotently."""
 
-    help = "Idempotently seed mock users, cars, parking lots, reservations, and invoices."
+    help = "Idempotently seed mock users, cars, parking lots, reservations, invoices, and chats."
 
     @transaction.atomic
     def handle(self, *args, **options) -> None:
-        """Populate default pricing, parking lots, users, cars, reservations, and invoices."""
+        """Populate pricing, lots, users, cars, reservations, invoices, and chats."""
         PricingService.get_or_create_default()
         lots = _seed_parking_lots()
-        _ensure_admin_user()
+        admin_user = _ensure_admin_user()
         users_by_email = _seed_demo_users()
         adam = users_by_email["adam@example.com"]
         cars = _seed_cars(adam)
         reservations_created = _seed_reservations_and_invoices(adam, cars[0], lots[0])
+        chats_created = _seed_chats(admin_user, users_by_email)
 
         self.stdout.write(
             self.style.SUCCESS(
                 "Mock data ready "
                 f"(lots={len(lots)}, users={len(users_by_email)}, "
-                f"cars={len(cars)}, new_reservations={reservations_created})."
+                f"cars={len(cars)}, new_reservations={reservations_created}, "
+                f"new_chats={chats_created})."
             )
         )
