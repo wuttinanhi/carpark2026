@@ -131,14 +131,14 @@ Reference codebase: `./legacy` (read-only reference; all new directories are cre
   - [x] Implement Cars tab (user car list, add/edit/delete car modal, license-plate search with link to car owner profile) and Profile tab (view/edit profile, change password, logout).
 - Done when: `pnpm --filter mobile-app typecheck` and `pnpm --filter mobile-app lint` pass with zero errors (do NOT run Gradle/APK build).
 
-### Phase 11: Android Mobile App — Stripe Checkout, Live Chat & Local APK Build Script [STATUS: TODO]
+### Phase 11: Android Mobile App — Stripe Checkout, Live Chat & Local APK Build Script [STATUS: DONE]
 - Goal: Complete Stripe PaymentSheet checkout, real-time WebSocket chat, and the standalone local Android APK build script (zero EAS login).
 - Tasks:
-  - [ ] Implement Invoices tab (paginated user invoice list with status badges and "Pay Now" action for `UNPAID` invoices).
-  - [ ] Implement Stripe Checkout screen (`StripeProvider` initialized from `GET /api/v1/payments/stripe/public-key/`, `initPaymentSheet` + `presentPaymentSheet` using `POST /api/v1/payments/invoices/<id>/pay/` client secret, graceful error/cancel handling, invoice refresh on return).
-  - [ ] Implement User Public Profile screen (displays shareable user info, direct phone call button via `Linking.openURL`, and "Chat" button).
-  - [ ] Implement Chat List tab (`ChatHead` records) and Chat Detail screen using `ChatSocketClient` from `@carpark/shared` (real-time send/receive, phone shortcut, auto-scroll).
-  - [ ] Create `scripts/build-android-apk.sh` (supports `--debug` and `--release`, checks `ANDROID_HOME`/Java, runs `pnpm --filter @carpark/shared build`, `npx expo prebuild --platform android`, and `./gradlew assembleRelease` / `assembleDebug`, copies resulting `.apk` to `mobile-app/dist/`, zero EAS CLI or login).
+  - [x] Implement Invoices tab (paginated user invoice list with status badges and "Pay Now" action for `UNPAID` invoices).
+  - [x] Implement Stripe Checkout screen (`StripeProvider` initialized from `GET /api/v1/payments/stripe/public-key/`, `initPaymentSheet` + `presentPaymentSheet` using `POST /api/v1/payments/invoices/<id>/pay/` client secret, graceful error/cancel handling, invoice refresh on return).
+  - [x] Implement User Public Profile screen (displays shareable user info, direct phone call button via `Linking.openURL`, and "Chat" button).
+  - [x] Implement Chat List tab (`ChatHead` records) and Chat Detail screen using `ChatSocketClient` from `@carpark/shared` (real-time send/receive, phone shortcut, auto-scroll).
+  - [x] Create `scripts/build-android-apk.sh` (supports `--debug` and `--release`, checks `ANDROID_HOME`/Java, runs `pnpm --filter @carpark/shared build`, `npx expo prebuild --platform android`, and `./gradlew assembleRelease` / `assembleDebug`, copies resulting `.apk` to `mobile-app/dist/`, zero EAS CLI or login).
 - Done when: `pnpm --filter mobile-app typecheck`, `pnpm --filter mobile-app lint`, and `bash -n scripts/build-android-apk.sh` pass; user can manually execute `scripts/build-android-apk.sh` to build an installable `.apk`.
 
 ### Phase 12: Production Deployment, Test Automation & Documentation [STATUS: TODO]
