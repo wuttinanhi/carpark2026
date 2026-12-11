@@ -141,12 +141,12 @@ Reference codebase: `./legacy` (read-only reference; all new directories are cre
   - [x] Create `scripts/build-android-apk.sh` (supports `--debug` and `--release`, checks `ANDROID_HOME`/Java, runs `pnpm --filter @carpark/shared build`, `npx expo prebuild --platform android`, and `./gradlew assembleRelease` / `assembleDebug`, copies resulting `.apk` to `mobile-app/dist/`, zero EAS CLI or login).
 - Done when: `pnpm --filter mobile-app typecheck`, `pnpm --filter mobile-app lint`, and `bash -n scripts/build-android-apk.sh` pass; user can manually execute `scripts/build-android-apk.sh` to build an installable `.apk`.
 
-### Phase 12: Production Deployment, Test Automation & Documentation [STATUS: TODO]
+### Phase 12: Production Deployment, Test Automation & Documentation [STATUS: DONE]
 - Goal: Add production Compose/Nginx routing, unified test/build scripts, and clear project documentation.
 - Tasks:
-  - [ ] Create `deployments/nginx/nginx.conf` (proxying `/api/` and `/ws/` with WebSocket Upgrade headers to Django ASGI, and `/` to Admin Web) and `docker-compose.prod.yml` (MySQL, Adminer, API, invoice-sync worker, Admin Web, Nginx).
-  - [ ] Create `scripts/test-all.sh` (runs `api` pytest + ruff, `packages/shared` vitest + typecheck + lint, `admin-web` typecheck + lint + build, `mobile-app` typecheck + lint — explicitly skipping Gradle/APK build) and `scripts/build-images.sh`.
-  - [ ] Write root `README.md` covering prerequisites (`uv`, `pnpm`, Docker, Android SDK for manual APK builds), quickstart, Stripe webhook forwarding via `docker-compose.stripe.yml`, and manual APK build usage.
+  - [x] Create `deployments/nginx/nginx.conf` (proxying `/api/` and `/ws/` with WebSocket Upgrade headers to Django ASGI, and `/` to Admin Web) and `docker-compose.prod.yml` (MySQL, Adminer, API, invoice-sync worker, Admin Web, Nginx).
+  - [x] Create `scripts/test-all.sh` (runs `api` pytest + ruff, `packages/shared` vitest + typecheck + lint, `admin-web` typecheck + lint + build, `mobile-app` typecheck + lint — explicitly skipping Gradle/APK build) and `scripts/build-images.sh`.
+  - [x] Write root `README.md` covering prerequisites (`uv`, `pnpm`, Docker, Android SDK for manual APK builds), quickstart, Stripe webhook forwarding via `docker-compose.stripe.yml`, and manual APK build usage.
 - Done when: `./scripts/test-all.sh` passes completely, dev Compose stack boots all services healthy, and production Compose config validates (`docker compose -f docker-compose.prod.yml config`).
 
 ---
