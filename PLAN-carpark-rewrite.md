@@ -108,14 +108,14 @@ Reference codebase: `./legacy` (read-only reference; all new directories are cre
   - [x] Implement Cars page (paginated search table, admin create/edit/delete dialogs) and Users page (paginated search table, edit user profile dialog, admin change-password dialog).
 - Done when: `pnpm --filter admin-web typecheck`, `lint`, and `build` pass; admin can sign in and perform CRUD on parking lots, cars, and users against the live API.
 
-### Phase 9: Admin Web Dashboard — Reservations, Invoices, Pricing Settings & Live Chat [STATUS: TODO]
+### Phase 9: Admin Web Dashboard — Reservations, Invoices, Pricing Settings & Live Chat [STATUS: DONE]
 - Goal: Complete remaining Admin Web MUI pages and containerize `admin-web/` in `docker-compose.yml`.
 - Tasks:
-  - [ ] Implement Reservations page (paginated searchable MUI table showing user, car, lot, start/end timestamps, and End Reservation action with invoice feedback).
-  - [ ] Implement Payments/Invoices page (paginated searchable table, status chips mapped from `InvoiceStatus`, edit invoice dialog for amount/status/description).
-  - [ ] Implement Pricing Settings page (MUI form to read and update `charge_within_hour`, `charge_more_than_a_hour`, `charge_more_than_a_day`).
-  - [ ] Implement Chat page (two-pane layout with `ChatHeadList` and `ChatBox` using `ChatSocketClient` from `@carpark/shared` for real-time messaging).
-  - [ ] Add `admin-web/Dockerfile` (multi-stage pnpm workspace build -> Nginx SPA), `admin-web/nginx.conf`, `admin-web/scripts/entrypoint.sh` (runtime API URL injection), and wire `admin-web` on port `8082` in `docker-compose.yml`.
+  - [x] Implement Reservations page (paginated searchable MUI table showing user, car, lot, start/end timestamps, and End Reservation action with invoice feedback).
+  - [x] Implement Payments/Invoices page (paginated searchable table, status chips mapped from `InvoiceStatus`, edit invoice dialog for amount/status/description).
+  - [x] Implement Pricing Settings page (MUI form to read and update `charge_within_hour`, `charge_more_than_a_hour`, `charge_more_than_a_day`).
+  - [x] Implement Chat page (two-pane layout with `ChatHeadList` and `ChatBox` using `ChatSocketClient` from `@carpark/shared` for real-time messaging).
+  - [x] Add `admin-web/Dockerfile` (multi-stage pnpm workspace build -> Nginx SPA), `admin-web/nginx.conf`, `admin-web/scripts/entrypoint.sh` (runtime API URL injection), and wire `admin-web` on port `8082` in `docker-compose.yml`.
 - Done when: `pnpm --filter admin-web typecheck`, `lint`, `build`, and `docker compose build admin-web` pass; all 7 admin dashboard sections work end-to-end.
 
 ### Phase 10: Android Mobile App — Expo Setup, Auth, Cars & Reservations (React Native Paper) [STATUS: DONE]
