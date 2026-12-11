@@ -118,17 +118,17 @@ Reference codebase: `./legacy` (read-only reference; all new directories are cre
   - [ ] Add `admin-web/Dockerfile` (multi-stage pnpm workspace build -> Nginx SPA), `admin-web/nginx.conf`, `admin-web/scripts/entrypoint.sh` (runtime API URL injection), and wire `admin-web` on port `8082` in `docker-compose.yml`.
 - Done when: `pnpm --filter admin-web typecheck`, `lint`, `build`, and `docker compose build admin-web` pass; all 7 admin dashboard sections work end-to-end.
 
-### Phase 10: Android Mobile App — Expo Setup, Auth, Cars & Reservations (React Native Paper) [STATUS: TODO]
+### Phase 10: Android Mobile App — Expo Setup, Auth, Cars & Reservations (React Native Paper) [STATUS: DONE]
 - Goal: Scaffold `mobile-app/` with Expo + Expo Router + React Native Paper consuming `@carpark/shared`, and implement core driver screens.
 - Tasks:
-  - [ ] Initialize `mobile-app/` with Expo TypeScript template (`expo-router`, `react-native-paper`, `@react-native-async-storage/async-storage`, `@stripe/stripe-react-native`, `@carpark/shared` via `workspace:*`).
-  - [ ] Configure `metro.config.js` (`watchFolders`, `nodeModulesPaths`, symlink support) so Metro resolves `@carpark/shared` cleanly inside the pnpm workspace.
-  - [ ] Configure `app.json` (Android package `com.carpark.carpark2026`, `@stripe/stripe-react-native` config plugin, `expo-router`, splash/icons — no EAS project ID required).
-  - [ ] Create `ServiceProvider` (wiring `ApiClient` with `AsyncStorage` token storage + configurable API URL), React Native Paper theme provider, and auth guard/routing.
-  - [ ] Implement Login and Register screens.
-  - [ ] Implement authenticated bottom-tab layout (Reservations, Cars, Invoices, Chat, Profile) using React Native Paper components.
-  - [ ] Implement Reservations tab (paginated list, end reservation) and Create Reservation screen (select user car + available parking lot).
-  - [ ] Implement Cars tab (user car list, add/edit/delete car modal, license-plate search with link to car owner profile) and Profile tab (view/edit profile, change password, logout).
+  - [x] Initialize `mobile-app/` with Expo TypeScript template (`expo-router`, `react-native-paper`, `@react-native-async-storage/async-storage`, `@stripe/stripe-react-native`, `@carpark/shared` via `workspace:*`).
+  - [x] Configure `metro.config.js` (`watchFolders`, `nodeModulesPaths`, symlink support) so Metro resolves `@carpark/shared` cleanly inside the pnpm workspace.
+  - [x] Configure `app.json` (Android package `com.carpark.carpark2026`, `@stripe/stripe-react-native` config plugin, `expo-router`, splash/icons — no EAS project ID required).
+  - [x] Create `ServiceProvider` (wiring `ApiClient` with `AsyncStorage` token storage + configurable API URL), React Native Paper theme provider, and auth guard/routing.
+  - [x] Implement Login and Register screens.
+  - [x] Implement authenticated bottom-tab layout (Reservations, Cars, Invoices, Chat, Profile) using React Native Paper components.
+  - [x] Implement Reservations tab (paginated list, end reservation) and Create Reservation screen (select user car + available parking lot).
+  - [x] Implement Cars tab (user car list, add/edit/delete car modal, license-plate search with link to car owner profile) and Profile tab (view/edit profile, change password, logout).
 - Done when: `pnpm --filter mobile-app typecheck` and `pnpm --filter mobile-app lint` pass with zero errors (do NOT run Gradle/APK build).
 
 ### Phase 11: Android Mobile App — Stripe Checkout, Live Chat & Local APK Build Script [STATUS: TODO]
