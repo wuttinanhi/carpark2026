@@ -164,22 +164,26 @@ export function PaymentsPage() {
   const handleOpenPaymentLink = useCallback(
     async (invoice: Invoice) => {
       setOpeningLinkId(invoice.id);
-      // Open a blank window synchronously during the click handler to avoid popup blockers.
-      const paymentWindow = window.open("", "_blank");
+      // Open a new browser tab synchronously during the click handler (no popup features)
+      // so popup blockers do not block opening Stripe Checkout after the async API call.
+      const paymentTab = window.open("about:blank", "_blank");
+      if (paymentTab) {
+        paymentTab.document.title = "Opening Stripe Checkout...";
+      }
       try {
         const result = await services.payments.adminCreatePaymentLink(
           invoice.id,
           window.location.href,
         );
-        if (paymentWindow) {
-          paymentWindow.opener = null;
-          paymentWindow.location.href = result.url;
+        if (paymentTab && !paymentTab.closed) {
+          paymentTab.opener = null;
+          paymentTab.location.replace(result.url);
         } else {
           window.open(result.url, "_blank", "noopener,noreferrer");
         }
       } catch (error) {
-        if (paymentWindow) {
-          paymentWindow.close();
+        if (paymentTab && !paymentTab.closed) {
+          paymentTab.close();
         }
         showError(
           extractApiErrorMessage(error, "Failed to create Stripe payment link."),
