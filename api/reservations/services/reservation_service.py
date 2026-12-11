@@ -23,6 +23,7 @@ class ReservationService:
         """Fetch a reservation with related entities by ID or raise NotFound."""
         reservation = (
             Reservation.objects.select_related("user", "car", "car__owner", "parking_lot")
+            .prefetch_related("invoices")
             .filter(pk=reservation_id)
             .first()
         )
@@ -33,16 +34,20 @@ class ReservationService:
     @staticmethod
     def list_user_reservations(user: User) -> QuerySet[Reservation]:
         """Return reservations belonging to the specified user with related entities."""
-        return Reservation.objects.select_related(
-            "user", "car", "car__owner", "parking_lot"
-        ).filter(user=user)
+        return (
+            Reservation.objects.select_related("user", "car", "car__owner", "parking_lot")
+            .prefetch_related("invoices")
+            .filter(user=user)
+        )
 
     @staticmethod
     def list_all_reservations() -> QuerySet[Reservation]:
         """Return all reservations with related entities for admin listing."""
-        return Reservation.objects.select_related(
-            "user", "car", "car__owner", "parking_lot"
-        ).all()
+        return (
+            Reservation.objects.select_related("user", "car", "car__owner", "parking_lot")
+            .prefetch_related("invoices")
+            .all()
+        )
 
     @staticmethod
     @transaction.atomic

@@ -1,3 +1,4 @@
+import ReceiptLongIcon from "@mui/icons-material/ReceiptLong";
 import StopCircleIcon from "@mui/icons-material/StopCircle";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -5,6 +6,7 @@ import Chip from "@mui/material/Chip";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router";
 import {
   extractApiErrorMessage,
   formatBangkokDateTime,
@@ -31,6 +33,7 @@ const SEARCH_DEBOUNCE_MS = 300;
 export function ReservationsPage() {
   const { services } = useServices();
   const { showSuccess, showError } = useNotification();
+  const navigate = useNavigate();
 
   const [records, setRecords] = useState<ReservationRecord[]>([]);
   const [totalItems, setTotalItems] = useState(0);
@@ -246,22 +249,47 @@ export function ReservationsPage() {
         align: "right",
         render: (row) => {
           const isActive = row.reservation.end_time === null;
+          const invoiceUuid = row.invoice_uuid;
           return (
-            <Button
-              size="small"
-              variant="outlined"
-              color="warning"
-              startIcon={<StopCircleIcon fontSize="small" />}
-              disabled={!isActive}
-              onClick={() => setEndTarget(row)}
+            <Stack
+              direction="row"
+              spacing={0.75}
+              sx={{ justifyContent: "flex-end", flexWrap: "nowrap" }}
             >
-              End
-            </Button>
+              <Button
+                size="small"
+                variant="outlined"
+                color="primary"
+                startIcon={<ReceiptLongIcon fontSize="small" />}
+                disabled={!invoiceUuid}
+                onClick={() => {
+                  if (invoiceUuid) {
+                    navigate(
+                      `/dashboard/payments?invoice_uuid=${encodeURIComponent(invoiceUuid)}`,
+                    );
+                  }
+                }}
+                sx={{ whiteSpace: "nowrap" }}
+              >
+                Go to Payment
+              </Button>
+              <Button
+                size="small"
+                variant="outlined"
+                color="warning"
+                startIcon={<StopCircleIcon fontSize="small" />}
+                disabled={!isActive}
+                onClick={() => setEndTarget(row)}
+                sx={{ whiteSpace: "nowrap" }}
+              >
+                End
+              </Button>
+            </Stack>
           );
         },
       },
     ],
-    [],
+    [navigate],
   );
 
   return (

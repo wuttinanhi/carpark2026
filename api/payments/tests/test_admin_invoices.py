@@ -16,6 +16,7 @@ from chat.models import ChatHead, ChatMessage
 from parking_lots.models import ParkingLot
 from payments.enums import InvoiceStatus
 from payments.models import Invoice
+from pricing.models import PricingSetting
 from reservations.models import Reservation
 
 
@@ -199,6 +200,12 @@ def test_seed_mock_data_is_idempotent(db) -> None:
         ChatHead.objects.count(),
     )
     assert second_counts == first_counts
+
+    pricing = PricingSetting.objects.order_by("id").first()
+    assert pricing is not None
+    assert pricing.charge_within_hour == Decimal("50.00")
+    assert pricing.charge_more_than_a_hour == Decimal("100.00")
+    assert pricing.charge_more_than_a_day == Decimal("200.00")
 
 
 def test_admin_invoice_delete(

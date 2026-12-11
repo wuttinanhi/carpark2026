@@ -68,6 +68,7 @@ def test_admin_reservations_list_search_and_end(
     assert all_resp.status_code == status.HTTP_200_OK
     assert all_resp.json()["total_items"] == 2
     assert [item["reservation"]["id"] for item in all_resp.json()["data"]] == [res1.id, res2.id]
+    assert all(item["invoice_uuid"] is None for item in all_resp.json()["data"])
 
     for query, expected_id in (
         ("driver1", res1.id),
@@ -89,6 +90,13 @@ def test_admin_reservations_list_search_and_end(
     assert end_res2.status_code == status.HTTP_200_OK
     assert end_res2.json()["invoice"]["charge_amount"] == 100.0
     assert end_res2.json()["invoice"]["status"] == InvoiceStatus.UNPAID
+
+    after_end_resp = admin_client.get("/api/v1/admin/reservations/?order_by=id&sort_by=ASC")
+    assert after_end_resp.status_code == status.HTTP_200_OK
+    assert [item["invoice_uuid"] for item in after_end_resp.json()["data"]] == [
+        end_res1.json()["invoice"]["invoice_uuid"],
+        end_res2.json()["invoice"]["invoice_uuid"],
+    ]
 
     double_end = admin_client.post(f"/api/v1/admin/reservations/{res2.id}/end/")
     assert double_end.status_code == status.HTTP_409_CONFLICT

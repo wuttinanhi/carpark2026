@@ -26,11 +26,19 @@ class ReservationSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+def _get_latest_invoice_uuid(instance: Reservation) -> str | None:
+    """Return the UUID string of the reservation's latest invoice, or None if unpaid/absent."""
+    invoices = list(instance.invoices.all())
+    if not invoices:
+        return None
+    return str(invoices[-1].invoice_uuid)
+
+
 class ReservationRecordSerializer(serializers.Serializer):
-    """Expanded reservation record including user, car, and parking lot details."""
+    """Expanded reservation record including user, car, parking lot, and invoice UUID."""
 
     def to_representation(self, instance: Reservation) -> dict[str, Any]:
-        """Serialize reservation alongside shareable user, car, and parking lot info."""
+        """Serialize reservation alongside shareable user, car, lot, and latest invoice UUID."""
         return {
             "reservation": ReservationSerializer(instance).data,
             "user": (
@@ -48,6 +56,7 @@ class ReservationRecordSerializer(serializers.Serializer):
                 if instance.parking_lot is not None
                 else None
             ),
+            "invoice_uuid": _get_latest_invoice_uuid(instance),
         }
 
 

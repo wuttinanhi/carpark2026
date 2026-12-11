@@ -8,6 +8,7 @@ import CircularProgress from "@mui/material/CircularProgress";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router";
 import {
   extractApiErrorMessage,
   formatBangkokDateTime,
@@ -45,6 +46,8 @@ const INVOICE_STATUS_COLOR: Record<InvoiceStatus, ChipProps["color"]> = {
 export function PaymentsPage() {
   const { services } = useServices();
   const { showSuccess, showError } = useNotification();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const invoiceUuidParam = (searchParams.get("invoice_uuid") ?? "").trim();
 
   const [rows, setRows] = useState<InvoiceWithUser[]>([]);
   const [totalItems, setTotalItems] = useState(0);
@@ -52,7 +55,8 @@ export function PaymentsPage() {
   const [rowsPerPage, setRowsPerPage] = useState(DEFAULT_PAGE_SIZE);
   const [orderBy, setOrderBy] = useState("id");
   const [sortBy, setSortBy] = useState<SortDirection>(SortDirection.DESC);
-  const [searchInput, setSearchInput] = useState("");
+  const [syncedUrlUuid, setSyncedUrlUuid] = useState(invoiceUuidParam);
+  const [searchInput, setSearchInput] = useState(invoiceUuidParam);
   const debouncedSearch = useDebouncedValue(searchInput, SEARCH_DEBOUNCE_MS);
   const [loading, setLoading] = useState(true);
   const [refreshTick, setRefreshTick] = useState(0);
@@ -67,6 +71,14 @@ export function PaymentsPage() {
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
   const [bulkDeleting, setBulkDeleting] = useState(false);
+
+  if (invoiceUuidParam !== syncedUrlUuid) {
+    setSyncedUrlUuid(invoiceUuidParam);
+    setSearchInput(invoiceUuidParam);
+    setSelectedIds([]);
+    setPage(1);
+    setLoading(true);
+  }
 
   const reloadInvoices = useCallback(() => {
     setLoading(true);
@@ -419,6 +431,12 @@ export function PaymentsPage() {
           setSelectedIds([]);
           setSearchInput(nextSearch);
           setPage(1);
+          if (searchParams.has("invoice_uuid")) {
+            const nextParams = new URLSearchParams(searchParams);
+            nextParams.delete("invoice_uuid");
+            setSyncedUrlUuid("");
+            setSearchParams(nextParams, { replace: true });
+          }
         }}
       />
 

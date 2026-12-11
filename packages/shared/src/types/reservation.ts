@@ -23,6 +23,7 @@ export interface ReservationRecord {
   user: UserShareable | null;
   car: Car | null;
   parking_lot: ParkingLotAvailable | null;
+  invoice_uuid: string | null;
 }
 
 /**

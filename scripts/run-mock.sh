@@ -31,15 +31,26 @@ done
 
 cd "${PROJECT_ROOT}"
 
+MOCK_SEED_ARGS=(
+  --charge-within-hour 50
+  --charge-more-than-a-hour 100
+  --charge-more-than-a-day 200
+)
+
 if [[ "${USE_LOCAL}" == false ]] && docker compose ps --status running --services 2>/dev/null | grep -qx "api"; then
   echo "==> Seeding mock data inside Docker container (api)..."
-  docker compose exec -T api uv run python manage.py seed_mock_data
+  docker compose exec -T api uv run python manage.py seed_mock_data "${MOCK_SEED_ARGS[@]}"
 else
   echo "==> Seeding mock data locally via uv in ./api..."
-  (cd api && uv run python manage.py seed_mock_data)
+  (cd api && uv run python manage.py seed_mock_data "${MOCK_SEED_ARGS[@]}")
 fi
 
 cat <<'EOF'
+
+Mock pricing settings applied:
+  Within first hour: 50 THB
+  Hourly rate:       100 THB
+  Daily rate:        200 THB
 
 Mock accounts:
   Admin:   admin@example.com   (password from .env ADMIN_PASSWORD, or admin-password if newly created)

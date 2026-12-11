@@ -1,8 +1,9 @@
 """Idempotent management command to seed demo users, cars, lots, reservations, and invoices."""
 
 from datetime import timedelta
+from decimal import Decimal
 
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError, CommandParser
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
@@ -55,6 +56,9 @@ DEMO_CARS = (
     ("A-22222", "Starship Rocket"),
     ("A-33333", "Falcon Nine Rocket"),
 )
+MOCK_CHARGE_WITHIN_HOUR = Decimal("50.00")
+MOCK_CHARGE_MORE_THAN_A_HOUR = Decimal("100.00")
+MOCK_CHARGE_MORE_THAN_A_DAY = Decimal("200.00")
 
 
 def _ensure_admin_user() -> User:
@@ -198,10 +202,45 @@ class Command(BaseCommand):
 
     help = "Idempotently seed mock users, cars, parking lots, reservations, invoices, and chats."
 
+    def add_arguments(self, parser: CommandParser) -> None:
+        """Register optional pricing rate flags for mock seeding."""
+        parser.add_argument(
+            "--charge-within-hour",
+            type=Decimal,
+            default=MOCK_CHARGE_WITHIN_HOUR,
+            help="Flat THB rate charged for stays under one hour (default: 50.00).",
+        )
+        parser.add_argument(
+            "--charge-more-than-a-hour",
+            type=Decimal,
+            default=MOCK_CHARGE_MORE_THAN_A_HOUR,
+            help="Hourly THB rate for stays from 1 to 23 hours (default: 100.00).",
+        )
+        parser.add_argument(
+            "--charge-more-than-a-day",
+            type=Decimal,
+            default=MOCK_CHARGE_MORE_THAN_A_DAY,
+            help="Daily THB rate for stays of 24 hours or more (default: 200.00).",
+        )
+
     @transaction.atomic
     def handle(self, *args, **options) -> None:
         """Populate pricing, lots, users, cars, reservations, invoices, and chats."""
-        PricingService.get_or_create_default()
+        charge_within_hour: Decimal = options["charge_within_hour"]
+        charge_more_than_a_hour: Decimal = options["charge_more_than_a_hour"]
+        charge_more_than_a_day: Decimal = options["charge_more_than_a_day"]
+        if (
+            charge_within_hour < Decimal("0.00")
+            or charge_more_than_a_hour < Decimal("0.00")
+            or charge_more_than_a_day < Decimal("0.00")
+        ):
+            raise CommandError("Mock pricing rates must be non-negative.")
+
+        PricingService.update_settings(
+            charge_within_hour=charge_within_hour,
+            charge_more_than_a_hour=charge_more_than_a_hour,
+            charge_more_than_a_day=charge_more_than_a_day,
+        )
         lots = _seed_parking_lots()
         admin_user = _ensure_admin_user()
         users_by_email = _seed_demo_users()
@@ -215,6 +254,7 @@ class Command(BaseCommand):
                 "Mock data ready "
                 f"(lots={len(lots)}, users={len(users_by_email)}, "
                 f"cars={len(cars)}, new_reservations={reservations_created}, "
-                f"new_chats={chats_created})."
+                f"new_chats={chats_created}, "
+                f"pricing={charge_within_hour}/{charge_more_than_a_hour}/{charge_more_than_a_day})."
             )
         )
