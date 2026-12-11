@@ -97,15 +97,15 @@ Reference codebase: `./legacy` (read-only reference; all new directories are cre
   - [x] Write Vitest unit tests in `packages/shared/tests/` for `ApiClient`, services, `ChatSocketClient`, and utilities.
 - Done when: `pnpm --filter @carpark/shared typecheck`, `lint`, `test`, and `build` all pass cleanly.
 
-### Phase 8: Admin Web Dashboard — Shell, Auth & Core Management (React + MUI) [STATUS: TODO]
+### Phase 8: Admin Web Dashboard — Shell, Auth & Core Management (React + MUI) [STATUS: DONE]
 - Goal: Scaffold `admin-web/` with Vite + React + TypeScript + Material UI, consume `@carpark/shared`, and implement Auth, Layout, Parking Lots, Cars, and Users pages.
 - Tasks:
-  - [ ] Scaffold `admin-web/` using `pnpm create vite` (React + TS template), add `@mui/material`, `@mui/icons-material`, `@emotion/react`, `@emotion/styled`, `react-router`, and `@carpark/shared` (`workspace:*`).
-  - [ ] Create MUI theme, `ServiceProvider` (wiring `ApiClient` with browser `localStorage` token storage and runtime `VITE_API_URL`), `AdminAuthProvider` (enforcing `UserRole.ADMIN`), `AuthGuard`, and global MUI `Snackbar` notifications.
-  - [ ] Implement Login page and responsive `DashboardLayout` (`Drawer`, `AppBar`, logout action, route navigation).
-  - [ ] Build reusable MUI `PaginatedTable` (search, sort, page controls) and `ConfirmDialog` components.
-  - [ ] Implement Parking Lots page (status cards/grid with occupancy info, create/edit MUI `Dialog`, delete confirmation).
-  - [ ] Implement Cars page (paginated search table, admin create/edit/delete dialogs) and Users page (paginated search table, edit user profile dialog, admin change-password dialog).
+  - [x] Scaffold `admin-web/` using `pnpm create vite` (React + TS template), add `@mui/material`, `@mui/icons-material`, `@emotion/react`, `@emotion/styled`, `react-router`, and `@carpark/shared` (`workspace:*`).
+  - [x] Create MUI theme, `ServiceProvider` (wiring `ApiClient` with browser `localStorage` token storage and runtime `VITE_API_URL`), `AdminAuthProvider` (enforcing `UserRole.ADMIN`), `AuthGuard`, and global MUI `Snackbar` notifications.
+  - [x] Implement Login page and responsive `DashboardLayout` (`Drawer`, `AppBar`, logout action, route navigation).
+  - [x] Build reusable MUI `PaginatedTable` (search, sort, page controls) and `ConfirmDialog` components.
+  - [x] Implement Parking Lots page (status cards/grid with occupancy info, create/edit MUI `Dialog`, delete confirmation).
+  - [x] Implement Cars page (paginated search table, admin create/edit/delete dialogs) and Users page (paginated search table, edit user profile dialog, admin change-password dialog).
 - Done when: `pnpm --filter admin-web typecheck`, `lint`, and `build` pass; admin can sign in and perform CRUD on parking lots, cars, and users against the live API.
 
 ### Phase 9: Admin Web Dashboard — Reservations, Invoices, Pricing Settings & Live Chat [STATUS: TODO]
