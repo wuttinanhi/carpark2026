@@ -40,6 +40,8 @@ INSTALLED_APPS = [
     "cars",
     "parking_lots",
     "pricing",
+    "reservations",
+    "payments",
 ]
 
 MIDDLEWARE = [

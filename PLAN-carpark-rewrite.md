@@ -52,15 +52,15 @@ Reference codebase: `./legacy` (read-only reference; all new directories are cre
   - [x] Write pytest suites in `cars/tests/`, `parking_lots/tests/`, and `pricing/tests/`.
 - Done when: `uv run pytest` and `uv run ruff check .` pass; deleting an occupied parking lot returns `409 Conflict` and license-plate search returns expected shareable owner data.
 
-### Phase 4: Django API — Reservations & Invoice Generation [STATUS: TODO]
+### Phase 4: Django API — Reservations & Invoice Generation [STATUS: DONE]
 - Goal: Implement reservation creation/ending with strict domain validation and accurate automatic invoice calculation.
 - Tasks:
-  - [ ] Implement `reservations` app (`Reservation` model: `user`, `car` `SET_NULL`, `parking_lot` `SET_NULL`, `start_time`, nullable `end_time`).
-  - [ ] Enforce reservation creation rules inside an atomic transaction: user owns car, parking lot exists and is open/available, car has no active reservation.
-  - [ ] Implement `payments` core `Invoice` model (`InvoiceStatus` `TextChoices`: `UNPAID`, `PAID`, `CANCELED`, `REFUNDED`, `invoice_uuid`, `reservation`, `user`, `charge_amount` `DecimalField`, `stripe_payment_intent_id`, `description`, `create_date`).
-  - [ ] Implement `calculate_charge(reservation, pricing)` fixing the legacy `< 1 hour` bug (`< 1h` -> `charge_within_hour`, `1h..23h` -> `charge_more_than_a_hour * hours`, `>= 24h` -> `charge_more_than_a_day * days`; `charge <= 0` marks invoice `PAID`).
-  - [ ] Implement `/api/v1/reservations/` (paginated user list, create, `POST <id>/end/`) and `/api/v1/admin/reservations/` (paginated searchable list, `POST <id>/end/`), returning the created `invoice` on end.
-  - [ ] Write pytest tests covering double-booking prevention, ownership checks, ending reservations, and all billing tiers.
+  - [x] Implement `reservations` app (`Reservation` model: `user`, `car` `SET_NULL`, `parking_lot` `SET_NULL`, `start_time`, nullable `end_time`).
+  - [x] Enforce reservation creation rules inside an atomic transaction: user owns car, parking lot exists and is open/available, car has no active reservation.
+  - [x] Implement `payments` core `Invoice` model (`InvoiceStatus` `TextChoices`: `UNPAID`, `PAID`, `CANCELED`, `REFUNDED`, `invoice_uuid`, `reservation`, `user`, `charge_amount` `DecimalField`, `stripe_payment_intent_id`, `description`, `create_date`).
+  - [x] Implement `calculate_charge(reservation, pricing)` fixing the legacy `< 1 hour` bug (`< 1h` -> `charge_within_hour`, `1h..23h` -> `charge_more_than_a_hour * hours`, `>= 24h` -> `charge_more_than_a_day * days`; `charge <= 0` marks invoice `PAID`).
+  - [x] Implement `/api/v1/reservations/` (paginated user list, create, `POST <id>/end/`) and `/api/v1/admin/reservations/` (paginated searchable list, `POST <id>/end/`), returning the created `invoice` on end.
+  - [x] Write pytest tests covering double-booking prevention, ownership checks, ending reservations, and all billing tiers.
 - Done when: `uv run pytest` passes all reservation and billing calculation tests with zero regressions.
 
 ### Phase 5: Django API — Stripe Payments, Webhook & Unpaid-Invoice Sync [STATUS: TODO]
