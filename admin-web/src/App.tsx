@@ -7,9 +7,12 @@ import { AdminAuthProvider } from "./contexts/AdminAuthProvider";
 import { NotificationProvider } from "./contexts/NotificationProvider";
 import { ServiceProvider } from "./contexts/ServiceProvider";
 import { CarsPage } from "./pages/CarsPage";
-import { ComingSoonPage } from "./pages/ComingSoonPage";
+import { ChatPage } from "./pages/ChatPage";
 import { LoginPage } from "./pages/LoginPage";
 import { ParkingLotsPage } from "./pages/ParkingLotsPage";
+import { PaymentsPage } from "./pages/PaymentsPage";
+import { PricingSettingsPage } from "./pages/PricingSettingsPage";
+import { ReservationsPage } from "./pages/ReservationsPage";
 import { UsersPage } from "./pages/UsersPage";
 import { appTheme } from "./theme/theme";
 
@@ -35,22 +38,10 @@ export function App() {
                     <Route path="parking-lots" element={<ParkingLotsPage />} />
                     <Route path="cars" element={<CarsPage />} />
                     <Route path="users" element={<UsersPage />} />
-                    <Route
-                      path="reservations"
-                      element={<ComingSoonPage title="Reservations" />}
-                    />
-                    <Route
-                      path="payments"
-                      element={<ComingSoonPage title="Payments" />}
-                    />
-                    <Route
-                      path="pricing"
-                      element={<ComingSoonPage title="Pricing Settings" />}
-                    />
-                    <Route
-                      path="chat"
-                      element={<ComingSoonPage title="Chat" />}
-                    />
+                    <Route path="reservations" element={<ReservationsPage />} />
+                    <Route path="payments" element={<PaymentsPage />} />
+                    <Route path="pricing" element={<PricingSettingsPage />} />
+                    <Route path="chat" element={<ChatPage />} />
                   </Route>
                 </Route>
                 <Route path="*" element={<Navigate to="/dashboard" replace />} />

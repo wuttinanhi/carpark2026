@@ -1,0 +1,13 @@
+.git
+.env
+.env.*
+node_modules
+**/node_modules
+.pnpm-store
+**/dist
+.expo
+api/.venv
+api/__pycache__
+legacy
+mobile-app/android
+mobile-app/ios
