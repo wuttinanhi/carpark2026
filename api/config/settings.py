@@ -37,6 +37,9 @@ INSTALLED_APPS = [
     "channels",
     "core",
     "accounts",
+    "cars",
+    "parking_lots",
+    "pricing",
 ]
 
 MIDDLEWARE = [
